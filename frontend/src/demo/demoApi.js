@@ -324,6 +324,32 @@ function getDemoResponse(url, options = {}) {
   if (path === '/api/auth/register' && method === 'POST') return Promise.reject(new Error('Real account registration is disabled in Demo Mode. Choose Explore Demo.'));
   if (path === '/api/auth/logout' && method === 'POST') return Promise.resolve({ message: 'Demo session ended.' });
 
+  if (path === '/api/chat' && method === 'POST') {
+    const question = String(payload.message || '').toLowerCase();
+    const demoSummary = summary();
+    const categoryRows = [...monthSpend(monthKey(new Date())).entries()]
+      .sort((left, right) => right[1] - left[1]);
+    const topCategory = categoryRows[0];
+    const money = (amount) => `₹${Number(amount || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+    let answer;
+
+    if (question.includes('today') || question.includes('spend')) {
+      answer = `The illustrative safe-to-spend pace in this demo is ${money(demoSummary.daily_spendable)} per day. It is calculated from synthetic sample data.`;
+    } else if (question.includes('where') || question.includes('most') || question.includes('category')) {
+      answer = topCategory
+        ? `In the synthetic sample for this month, ${topCategory[0]} is the largest expense category at ${money(topCategory[1])}.`
+        : 'There are no sample expenses recorded for this demo month.';
+    } else if (question.includes('month') || question.includes('summary') || question.includes('income')) {
+      answer = `This illustrative month shows income of ${money(demoSummary.current_month_income)} and expenses of ${money(demoSummary.current_month_expenses)}. The sample safe-to-spend amount is ${money(demoSummary.spendable)}.`;
+    } else {
+      answer = topCategory
+        ? `This is an illustrative demo assistant. Your sample data shows ${money(demoSummary.daily_spendable)} per day as a spending pace, with ${topCategory[0]} as the largest expense category this month.`
+        : `This is an illustrative demo assistant using synthetic sample data. The sample safe-to-spend pace is ${money(demoSummary.daily_spendable)} per day.`;
+    }
+
+    return Promise.resolve({ reply: `Illustrative demo response — ${answer}` });
+  }
+
   if (path === '/api/overview/summary') return Promise.resolve(summary());
   if (path === '/api/overview/category-mix') return Promise.resolve(categoryMix(parsed.searchParams.get('month')));
   if (path === '/api/overview/monthly-trend') return Promise.resolve(monthlyTrend(parsed.searchParams.get('last_months')));

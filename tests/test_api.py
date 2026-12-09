@@ -268,7 +268,22 @@ def test_create_bill(client):
 
 # ─── Coach ────────────────────────────────────────────────────────────────────
 
-def test_coach_insights(client):
+def test_coach_insights(client, temp_db):
+    # Keep the API recommendation assertion independent of the month in which
+    # the suite runs. The shared fixture's dated example transactions are
+    # historical; Coach recommendations are scoped to the current month.
+    from datetime import date
+    import src.database as database
+
+    database.add_transaction(
+        date.today().isoformat(),
+        "Expense",
+        "QA Coach sample spending",
+        3500.0,
+        "Food",
+        custom_path=temp_db,
+        user_id=0,
+    )
     r = client.get("/api/coach/insights")
     assert r.status_code == 200
     body = r.json()

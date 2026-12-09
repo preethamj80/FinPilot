@@ -22,7 +22,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 
-from backend.routers import auth, overview, transactions, budgets, coach, simulator, insights, settings, budget_optimizer
+from backend.routers import auth, overview, transactions, budgets, coach, simulator, insights, settings, budget_optimizer, chat
 from backend.auth.csrf import CSRFMiddleware
 import src.database as _db
 
@@ -61,8 +61,10 @@ ALLOWED_ORIGINS = []
 if os.getenv("FINPILOT_ENV", "development").lower() != "production":
     ALLOWED_ORIGINS.extend([
         "http://localhost:5173",
+        "http://localhost:5174",
         "http://localhost:3000",
         "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174",
         "http://127.0.0.1:3000",
     ])
 for _origin in (os.getenv("RENDER_EXTERNAL_URL"), os.getenv("PUBLIC_APP_ORIGIN")):
@@ -126,6 +128,7 @@ app.include_router(simulator.router, prefix="/api")
 app.include_router(insights.router, prefix="/api")
 app.include_router(settings.router, prefix="/api")
 app.include_router(budget_optimizer.router, prefix="/api")
+app.include_router(chat.router, prefix="/api")
 
 # Serve the Vite production build from the same origin when it is present.
 # In local development, Vite remains the frontend server and this route is absent.
