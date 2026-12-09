@@ -1,31 +1,36 @@
 /* FinPilot Auth Experience — Deep Navy, Dark Indigo, Violet & Lavender Palette */
 
 .auth-stage {
+  position: relative;
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: clamp(12px, 2.2vh, 28px) clamp(14px, 2.4vw, 36px);
   background:
-    radial-gradient(ellipse 62% 52% at 76% 18%, rgba(130, 136, 245, 0.16), transparent 64%),
-    radial-gradient(ellipse 54% 48% at 18% 82%, rgba(82, 87, 184, 0.14), transparent 62%),
+    radial-gradient(ellipse 62% 52% at 76% 18%, rgba(130, 136, 245, 0.18), transparent 64%),
+    radial-gradient(ellipse 54% 48% at 18% 82%, rgba(82, 87, 184, 0.18), transparent 62%),
     #080d1b;
   color: #f8fafc;
   font-family: var(--font-family-sans);
+  overflow-x: hidden;
 }
 
 .auth-shell {
+  position: relative;
+  z-index: 2;
   width: min(100%, 1180px);
   min-height: clamp(610px, 79vh, 736px);
   display: grid;
   grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
   border-radius: 30px;
-  border: 1px solid rgba(159, 164, 223, 0.16);
-  background: #0b1328;
+  border: 1px solid rgba(159, 164, 223, 0.22);
+  background: rgba(11, 19, 40, 0.95);
   box-shadow:
-    0 32px 90px rgba(2, 6, 18, 0.72),
-    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    0 28px 72px rgba(2, 6, 18, 0.76),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
   overflow: hidden;
+  contain: layout style;
 }
 
 /* Left Side — Deep Navy / Dark Indigo Form Panel */
@@ -37,8 +42,8 @@
   justify-content: center;
   padding: clamp(24px, 3.2vh, 42px) clamp(24px, 3.2vw, 48px);
   background:
-    radial-gradient(circle at 50% 0%, rgba(130, 136, 245, 0.09), transparent 55%),
-    linear-gradient(180deg, #0b1328 0%, #091022 100%);
+    radial-gradient(circle at 50% 0%, rgba(130, 136, 245, 0.1), transparent 55%),
+    linear-gradient(180deg, rgba(11, 19, 40, 0.94) 0%, rgba(9, 16, 34, 0.97) 100%);
 }
 
 .auth-panel-left--register {
@@ -329,6 +334,7 @@
 }
 
 .auth-pill-icon {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -336,10 +342,8 @@
   height: 36px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.9);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .auth-pill-icon--featured {
@@ -350,19 +354,78 @@
   box-shadow: 0 12px 26px rgba(16, 20, 56, 0.28);
 }
 
-/* Floating Financial Analytics Card */
+.auth-pill-icon--featured::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid rgba(196, 200, 255, 0.55);
+  animation: authRingPulse 3.6s ease-out infinite;
+  pointer-events: none;
+}
+
+/* Floating Financial Analytics Card & GPU Animations */
 .auth-analytics-card {
   width: 100%;
   max-width: 420px;
   padding: 18px 20px;
   border-radius: 22px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(11, 18, 42, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(13, 21, 49, 0.86);
   box-shadow:
-    0 24px 56px rgba(9, 13, 38, 0.42),
-    0 1px 0 rgba(255, 255, 255, 0.16) inset;
-  -webkit-backdrop-filter: blur(22px);
-  backdrop-filter: blur(22px);
+    0 22px 48px rgba(9, 13, 38, 0.42),
+    0 1px 0 rgba(255, 255, 255, 0.14) inset;
+  animation: authCardFloat 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.auth-chart-line-draw {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: authLineDraw 1.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+
+.auth-chart-area-reveal {
+  opacity: 0;
+  animation: authFadeInReveal 1.2s ease-out 0.65s forwards;
+}
+
+.auth-chart-point {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: authPointAppear 0.5s ease-out forwards;
+}
+
+.auth-chart-point-halo {
+  opacity: 0;
+  animation: authHaloPulse 3s ease-in-out infinite;
+}
+
+.auth-chart-point--1 { animation-delay: 0.7s; }
+.auth-chart-point--2 { animation-delay: 1.15s; }
+
+.auth-chart-point-halo--1 { animation-delay: 1.2s; }
+.auth-chart-point-halo--2 { animation-delay: 1.8s; }
+
+.auth-chart-dot-glow {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: authPointAppear 0.45s ease-out 1.45s forwards;
+}
+
+.auth-chart-dot-halo {
+  opacity: 0;
+  animation: authHaloPulse 2.4s ease-out 1.9s infinite;
+}
+
+.auth-bar-rect {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transform: scaleY(0.08);
+  opacity: 0;
+  animation: authBarGrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--bar-delay, 0ms) forwards;
 }
 
 .auth-analytics-card__head {
@@ -387,10 +450,20 @@
 }
 
 .auth-analytics-status i {
+  position: relative;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: #2fd19f;
+}
+
+.auth-analytics-status i::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: rgba(47, 209, 159, 0.55);
+  animation: authRingPulse 2.2s ease-out infinite;
 }
 
 .auth-charts-grid {
@@ -458,6 +531,28 @@
     padding-top: 28px;
     padding-bottom: 24px;
   }
+  .auth-coin-slot--3,
+  .auth-coin-slot--5,
+  .auth-coin-slot--6 {
+    display: none;
+  }
+  .auth-orbital-wrap {
+    width: 104px;
+    height: 104px;
+    left: 6px;
+    top: -12px;
+    opacity: 0.72;
+  }
+}
+
+@media (max-width: 640px) {
+  .auth-coin-slot {
+    display: none;
+  }
+  .auth-wave-stage {
+    height: 180px;
+    opacity: 0.55;
+  }
 }
 
 @media (max-width: 520px) {
@@ -470,5 +565,607 @@
   }
   .auth-charts-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ============================================================================
+ * 3D Animated Auth Background Scene (Flowing Wave, Orbital Object & Coins)
+ * ========================================================================== */
+
+.auth-bg-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.auth-bg-glow {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.55;
+}
+
+.auth-bg-glow--tl {
+  top: -12vh;
+  left: -8vw;
+  width: 38vw;
+  height: 38vw;
+  min-width: 320px;
+  min-height: 320px;
+  background: radial-gradient(circle, rgba(139, 145, 250, 0.24) 0%, rgba(82, 87, 184, 0.09) 45%, transparent 72%);
+}
+
+.auth-bg-glow--br {
+  bottom: -16vh;
+  right: -10vw;
+  width: 46vw;
+  height: 46vw;
+  min-width: 360px;
+  min-height: 360px;
+  background: radial-gradient(circle, rgba(123, 128, 214, 0.22) 0%, rgba(47, 209, 159, 0.08) 45%, transparent 72%);
+}
+
+/* Upper-Left 3D Floating Orbital Object */
+.auth-orbital-wrap {
+  position: absolute;
+  top: clamp(6px, 2vh, 24px);
+  left: clamp(8px, 2.2vw, 38px);
+  width: clamp(114px, 10.5vw, 154px);
+  height: clamp(114px, 10.5vw, 154px);
+  perspective: 760px;
+  animation: authOrbitalBob 6.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.auth-orbital-ring {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: authOrbitalSpin 16s linear infinite;
+  will-change: transform;
+}
+
+.auth-orbital-depth {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(159, 164, 223, 0.36);
+  background: radial-gradient(circle at 30% 30%, rgba(165, 171, 255, 0.28), rgba(45, 51, 128, 0.92));
+  transform: translateZ(-7px);
+  box-shadow: 0 18px 34px rgba(10, 14, 38, 0.65);
+}
+
+.auth-orbital-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 5px solid rgba(226, 228, 255, 0.85);
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.45) 0%, transparent 38%),
+    radial-gradient(circle at 50% 50%, rgba(180, 184, 255, 0.92) 0%, rgba(109, 116, 232, 0.95) 48%, rgba(45, 51, 128, 0.98) 100%);
+  box-shadow: 0 0 24px rgba(159, 164, 223, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-orbital-halo {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+}
+
+.auth-orbital-inner-track {
+  position: absolute;
+  inset: 26%;
+  border-radius: 50%;
+  border: 2px dashed rgba(235, 238, 255, 0.58);
+}
+
+.auth-orbital-core {
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, #c4c8ff 42%, #6d74e8 85%);
+  box-shadow: 0 0 18px rgba(196, 200, 255, 0.78);
+}
+
+/* Flowing Sinusoidal Fine-Line Wave Stage (cached VRAM tiles + GPU translate3d) */
+.auth-wave-stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -24px;
+  height: clamp(230px, 39vh, 360px);
+  overflow: hidden;
+  contain: layout paint style;
+}
+
+.auth-wave-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.auth-wave-layer--back {
+  animation: authWaveBackFloat 9s ease-in-out infinite;
+}
+
+.auth-wave-layer--front {
+  animation: authWaveFrontFloat 7.5s ease-in-out infinite;
+}
+
+.auth-wave-svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  contain: layout paint style;
+  will-change: transform;
+}
+
+.auth-wave-svg--back {
+  opacity: 0.78;
+  animation: authWaveDrift 26s linear infinite;
+}
+
+.auth-wave-svg--front {
+  opacity: 0.96;
+  animation: authWaveDrift 18s linear infinite;
+}
+
+/* Floating, Rotating, Bouncing & Rolling 3D Financial Coins */
+.auth-coin-slot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(50px, 4.4vw, 68px);
+  height: clamp(50px, 4.4vw, 68px);
+  perspective: 640px;
+  will-change: transform, opacity;
+}
+
+.auth-coin-slot--3,
+.auth-coin-slot--5 {
+  width: clamp(46px, 3.9vw, 60px);
+  height: clamp(46px, 3.9vw, 60px);
+}
+
+.auth-coin-slot--1 {
+  animation: authCoinTrajectory1 13s linear infinite;
+}
+
+.auth-coin-slot--2 {
+  animation: authCoinTrajectory2 14s linear -3.6s infinite;
+}
+
+.auth-coin-slot--3 {
+  animation: authCoinTrajectory3 15s linear -8s infinite;
+}
+
+.auth-coin-slot--4 {
+  animation: authCoinTrajectory4 14.5s linear -10s infinite;
+}
+
+.auth-coin-slot--5 {
+  animation: authCoinTrajectory5 16.5s linear -5.2s infinite;
+}
+
+.auth-coin {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.auth-coin--spin-a {
+  animation: authCoinSpinA 7s linear infinite;
+}
+
+.auth-coin--spin-b {
+  animation: authCoinSpinB 8.2s linear infinite;
+}
+
+.auth-coin--spin-c {
+  animation: authCoinSpinC 9s linear infinite;
+}
+
+.auth-coin-face,
+.auth-coin-edge,
+.auth-coin-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.auth-coin-edge {
+  border: 2px solid rgba(214, 218, 255, 0.72);
+  background: linear-gradient(155deg, #8b91fa 0%, #4b51ab 55%, #373e8c 100%);
+  transform: translateZ(-4px);
+}
+
+.auth-coin-face,
+.auth-coin-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(238, 240, 255, 0.8);
+  backface-visibility: hidden;
+  box-shadow:
+    0 10px 22px rgba(6, 9, 28, 0.5),
+    0 0 16px rgba(159, 164, 223, 0.36);
+}
+
+.auth-coin-back {
+  transform: translateZ(-8px) rotateY(180deg);
+}
+
+.auth-coin--lavender .auth-coin-face,
+.auth-coin--lavender .auth-coin-back {
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.56) 0%, transparent 42%),
+    linear-gradient(145deg, #c4c8ff 0%, #8288f5 48%, #474da8 100%);
+  color: #ffffff;
+}
+
+.auth-coin--indigo .auth-coin-face,
+.auth-coin--indigo .auth-coin-back {
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.5) 0%, transparent 42%),
+    linear-gradient(145deg, #aeb3f2 0%, #646bc9 52%, #343b8c 100%);
+  color: #f8fafc;
+}
+
+.auth-coin--violet .auth-coin-face,
+.auth-coin--violet .auth-coin-back {
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.52) 0%, transparent 42%),
+    linear-gradient(145deg, #cbb8ff 0%, #8966f2 50%, #4832a8 100%);
+  color: #ffffff;
+}
+
+.auth-coin--emerald .auth-coin-face,
+.auth-coin--emerald .auth-coin-back {
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.52) 0%, transparent 42%),
+    linear-gradient(145deg, #b5b9ff 0%, #6d74e8 54%, #1e8868 100%);
+  color: #ffffff;
+  box-shadow:
+    0 10px 22px rgba(6, 9, 28, 0.5),
+    0 0 16px rgba(47, 209, 159, 0.34);
+}
+
+.auth-coin-inner-ring {
+  position: relative;
+  z-index: 1;
+  width: 74%;
+  height: 74%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  background: radial-gradient(circle at 50% 55%, rgba(11, 18, 42, 0.24) 0%, rgba(11, 18, 42, 0.05) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-coin-glyph {
+  width: 62%;
+  height: 62%;
+}
+
+.auth-coin-shadow {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: -11px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(4, 7, 22, 0.52) 0%, transparent 72%);
+}
+
+/* Keyframes — GPU composited transforms, opacity & per-segment natural physics */
+
+@keyframes authOrbitalBob {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, 12px, 0); }
+}
+
+@keyframes authOrbitalSpin {
+  0% { transform: rotateX(60deg) rotateY(-18deg) rotateZ(0deg); }
+  100% { transform: rotateX(60deg) rotateY(-18deg) rotateZ(360deg); }
+}
+
+@keyframes authWaveDrift {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes authWaveBackFloat {
+  0%, 100% { transform: translate3d(0, 4px, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+
+@keyframes authWaveFrontFloat {
+  0%, 100% { transform: translate3d(0, -4px, 0); }
+  50% { transform: translate3d(0, 5px, 0); }
+}
+
+@keyframes authCoinSpinA {
+  from { transform: rotateX(18deg) rotateY(0deg); }
+  to { transform: rotateX(18deg) rotateY(360deg); }
+}
+
+@keyframes authCoinSpinB {
+  from { transform: rotateX(-16deg) rotateY(360deg); }
+  to { transform: rotateX(-16deg) rotateY(0deg); }
+}
+
+@keyframes authCoinSpinC {
+  from { transform: rotateX(14deg) rotateZ(-8deg) rotateY(0deg); }
+  to { transform: rotateX(14deg) rotateZ(-8deg) rotateY(360deg); }
+}
+
+/* Coin 1: Upper-left gravity drop -> elastic bounce off left wave -> smooth roll */
+@keyframes authCoinTrajectory1 {
+  0% {
+    transform: translate3d(2.2vw, -7vh, 0) scale(0.84);
+    opacity: 0;
+    animation-timing-function: ease-in;
+  }
+  12% {
+    transform: translate3d(2.8vw, 18vh, 0) scale(0.95);
+    opacity: 0.96;
+    animation-timing-function: ease-in;
+  }
+  42% {
+    transform: translate3d(3.8vw, 66vh, 0) scale(1);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.88, 0.35, 1);
+  }
+  56% {
+    transform: translate3d(5.1vw, 55vh, 0) scale(1.02);
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  69% {
+    transform: translate3d(6.7vw, 72vh, 0) scale(1);
+    opacity: 0.96;
+    animation-timing-function: cubic-bezier(0.32, 0.12, 0.68, 0.92);
+  }
+  86% {
+    transform: translate3d(13vw, 87vh, 0) scale(0.94);
+    opacity: 0.72;
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: translate3d(20vw, 96vh, 0) scale(0.82);
+    opacity: 0;
+  }
+}
+
+/* Coin 2: Upper-right drop -> bounce off right wave crest -> roll off right */
+@keyframes authCoinTrajectory2 {
+  0% {
+    transform: translate3d(92.6vw, -6vh, 0) scale(0.84);
+    opacity: 0;
+    animation-timing-function: ease-in;
+  }
+  14% {
+    transform: translate3d(92.8vw, 20vh, 0) scale(0.96);
+    opacity: 0.98;
+    animation-timing-function: ease-in;
+  }
+  42% {
+    transform: translate3d(92.4vw, 62vh, 0) scale(1);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.88, 0.35, 1);
+  }
+  55% {
+    transform: translate3d(93.6vw, 51vh, 0) scale(1.02);
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  68% {
+    transform: translate3d(94.4vw, 69vh, 0) scale(0.98);
+    opacity: 0.96;
+    animation-timing-function: cubic-bezier(0.32, 0.12, 0.68, 0.92);
+  }
+  86% {
+    transform: translate3d(97vw, 79vh, 0) scale(0.9);
+    opacity: 0.56;
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: translate3d(103vw, 86vh, 0) scale(0.8);
+    opacity: 0;
+  }
+}
+
+/* Coin 3: Left side entry -> float -> tap lower-left wave -> roll down-left */
+@keyframes authCoinTrajectory3 {
+  0% {
+    transform: translate3d(-4vw, 32vh, 0) scale(0.85);
+    opacity: 0;
+    animation-timing-function: ease-out;
+  }
+  16% {
+    transform: translate3d(1.6vw, 44vh, 0) scale(0.95);
+    opacity: 0.94;
+    animation-timing-function: ease-in;
+  }
+  46% {
+    transform: translate3d(3.2vw, 76vh, 0) scale(1);
+    opacity: 0.96;
+    animation-timing-function: cubic-bezier(0.2, 0.88, 0.35, 1);
+  }
+  58% {
+    transform: translate3d(4.4vw, 67vh, 0) scale(1.02);
+    opacity: 0.96;
+    animation-timing-function: ease-in;
+  }
+  72% {
+    transform: translate3d(5.8vw, 82vh, 0) scale(0.95);
+    opacity: 0.85;
+    animation-timing-function: cubic-bezier(0.32, 0.12, 0.68, 0.92);
+  }
+  100% {
+    transform: translate3d(9.5vw, 95vh, 0) scale(0.8);
+    opacity: 0;
+  }
+}
+
+/* Coin 4: Upper-right descent -> bounce off right lower curve -> roll leftward along bottom margin */
+@keyframes authCoinTrajectory4 {
+  0% {
+    transform: translate3d(96vw, 12vh, 0) scale(0.84);
+    opacity: 0;
+    animation-timing-function: ease-in;
+  }
+  15% {
+    transform: translate3d(93vw, 34vh, 0) scale(0.96);
+    opacity: 0.95;
+    animation-timing-function: ease-in;
+  }
+  45% {
+    transform: translate3d(91.5vw, 74vh, 0) scale(1);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.2, 0.88, 0.35, 1);
+  }
+  57% {
+    transform: translate3d(88.5vw, 65vh, 0) scale(1.02);
+    opacity: 0.96;
+    animation-timing-function: ease-in;
+  }
+  71% {
+    transform: translate3d(84vw, 84vh, 0) scale(0.95);
+    opacity: 0.84;
+    animation-timing-function: cubic-bezier(0.32, 0.12, 0.68, 0.92);
+  }
+  100% {
+    transform: translate3d(72vw, 94vh, 0) scale(0.82);
+    opacity: 0;
+  }
+}
+
+/* Coin 5: Bottom margin wave glider left-to-center */
+@keyframes authCoinTrajectory5 {
+  0% {
+    transform: translate3d(10vw, 92vh, 0) scale(0.82);
+    opacity: 0;
+    animation-timing-function: ease-out;
+  }
+  16% {
+    transform: translate3d(19vw, 89vh, 0) scale(0.96);
+    opacity: 0.92;
+    animation-timing-function: ease-in-out;
+  }
+  42% {
+    transform: translate3d(31vw, 90.5vh, 0) scale(1);
+    opacity: 0.95;
+    animation-timing-function: cubic-bezier(0.22, 0.86, 0.36, 1);
+  }
+  56% {
+    transform: translate3d(38vw, 86.5vh, 0) scale(1.02);
+    opacity: 0.94;
+    animation-timing-function: ease-in;
+  }
+  74% {
+    transform: translate3d(47vw, 90vh, 0) scale(0.95);
+    opacity: 0.82;
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: translate3d(58vw, 93vh, 0) scale(0.8);
+    opacity: 0;
+  }
+}
+
+/* Showcase Analytics Animations (pure transform / opacity / stroke-dashoffset) */
+@keyframes authCardFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+
+@keyframes authRingPulse {
+  0% { transform: scale(1); opacity: 0.72; }
+  75% { transform: scale(2.15); opacity: 0; }
+  100% { transform: scale(2.15); opacity: 0; }
+}
+
+@keyframes authLineDraw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes authFadeInReveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes authPointAppear {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes authHaloPulse {
+  0%, 100% { opacity: 0.22; }
+  50% { opacity: 0.72; }
+}
+
+@keyframes authBarGrow {
+  from { opacity: 0; transform: scaleY(0.08); }
+  to { opacity: 1; transform: scaleY(1); }
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .auth-orbital-wrap,
+  .auth-orbital-ring,
+  .auth-wave-layer--back,
+  .auth-wave-layer--front,
+  .auth-wave-svg--back,
+  .auth-wave-svg--front,
+  .auth-coin,
+  .auth-analytics-card,
+  .auth-pill-icon--featured::after,
+  .auth-analytics-status i::after,
+  .auth-chart-point-halo,
+  .auth-chart-dot-halo {
+    animation: none !important;
+  }
+
+  .auth-coin-slot {
+    animation: none !important;
+  }
+
+  .auth-coin-slot--1 { transform: translate3d(3.4vw, 66vh, 0); opacity: 0.92; }
+  .auth-coin-slot--2 { transform: translate3d(92.4vw, 60vh, 0); opacity: 0.92; }
+  .auth-coin-slot--3 { transform: translate3d(2.6vw, 38vh, 0); opacity: 0.84; }
+  .auth-coin-slot--4,
+  .auth-coin-slot--5 { display: none; }
+
+  .auth-chart-line-draw {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  .auth-chart-area-reveal,
+  .auth-chart-point,
+  .auth-chart-dot-glow {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  .auth-bar-rect {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: scaleY(1) !important;
   }
 }

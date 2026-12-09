@@ -4,7 +4,7 @@ import BrandLogo from '../common/BrandLogo';
 
 const DECORATIVE_BARS = [38, 56, 48, 72, 62, 86];
 
-export default function AuthBrandShowcase() {
+const AuthBrandShowcase = React.memo(function AuthBrandShowcase() {
   return (
     <aside className="auth-showcase" aria-label="FinPilot financial intelligence preview">
       <div className="auth-showcase-arc" aria-hidden="true" />
@@ -75,6 +75,7 @@ export default function AuthBrandShowcase() {
                 <path
                   d="M4 58 C 30 56, 42 40, 68 42 C 94 44, 108 24, 134 26 C 154 27, 166 15, 176 12 L 176 74 L 4 74 Z"
                   fill="url(#authLineFill)"
+                  className="auth-chart-area-reveal"
                 />
                 <path
                   d="M4 58 C 30 56, 42 40, 68 42 C 94 44, 108 24, 134 26 C 154 27, 166 15, 176 12"
@@ -82,8 +83,15 @@ export default function AuthBrandShowcase() {
                   stroke="url(#authLineStroke)"
                   strokeWidth="2.6"
                   strokeLinecap="round"
+                  pathLength="100"
+                  className="auth-chart-line-draw"
                 />
-                <circle cx="176" cy="12" r="3.6" fill="#2fd19f" stroke="#0b1328" strokeWidth="1.5" />
+                <circle cx="68" cy="42" r="5" fill="#c4c8ff" className="auth-chart-point-halo auth-chart-point-halo--1" />
+                <circle cx="68" cy="42" r="2.6" fill="#c4c8ff" className="auth-chart-point auth-chart-point--1" />
+                <circle cx="134" cy="26" r="5" fill="#c4c8ff" className="auth-chart-point-halo auth-chart-point-halo--2" />
+                <circle cx="134" cy="26" r="2.6" fill="#c4c8ff" className="auth-chart-point auth-chart-point--2" />
+                <circle cx="176" cy="12" r="7" fill="#2fd19f" className="auth-chart-dot-halo" />
+                <circle cx="176" cy="12" r="3.8" fill="#2fd19f" stroke="#0b1328" strokeWidth="1.5" className="auth-chart-dot-glow" />
               </svg>
             </div>
 
@@ -128,6 +136,8 @@ export default function AuthBrandShowcase() {
                       height={barHeight}
                       rx="4"
                       fill={isAccent ? 'url(#authBarAccent)' : 'url(#authBarGrad)'}
+                      className={`auth-bar-rect${isAccent ? ' auth-bar-rect--accent' : ''}`}
+                      style={{ '--bar-delay': `${idx * 90}ms` }}
                     />
                   );
                 })}
@@ -154,4 +164,6 @@ export default function AuthBrandShowcase() {
       </div>
     </aside>
   );
-}
+});
+
+export default AuthBrandShowcase;

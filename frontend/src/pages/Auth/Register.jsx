@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowRight, Check, Eye, EyeOff, Loader2, Lock, Mail, User, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useFinance } from '../../context/FinanceContext';
+import AuthBackground3D from '../../components/auth/AuthBackground3D';
 import AuthBrandShowcase from '../../components/auth/AuthBrandShowcase';
 import BrandLogo from '../../components/common/BrandLogo';
 import './Auth.css';
@@ -72,6 +73,7 @@ export default function Register() {
 
   return (
     <div className="auth-stage">
+      <AuthBackground3D />
       <div className="auth-shell">
         <div className="auth-panel-left auth-panel-left--register">
           <div className="auth-form-inner">
