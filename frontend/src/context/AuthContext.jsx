@@ -3,16 +3,10 @@ import { api, setCsrfToken } from '../api/client';
 import { DEMO_MODE } from '../demo/demoMode';
 
 const AuthContext = createContext(null);
-const DEMO_PROTECTED_PATHS = new Set([
-  '/',
-  '/transactions',
-  '/budgets',
-  '/budget-optimizer',
-  '/coach',
-  '/simulator',
-  '/insights',
-  '/settings',
-]);
+
+function isPublicAuthPath(pathname) {
+  return pathname === '/login' || pathname === '/register';
+}
 
 // A browser can retain a valid session cookie after the in-memory CSRF token
 // has been cleared (for example, after a reload or a failed logout). Refresh
@@ -22,8 +16,6 @@ async function refreshCsrfTokenForExistingSession() {
     const csrfData = await api.get('/api/auth/csrf-token');
     setCsrfToken(csrfData?.csrf_token || null);
   } catch (error) {
-    // An unauthenticated visitor has no session-bound CSRF token yet. The
-    // backend permits login/registration when there is no valid session.
     if (error?.status === 401) {
       setCsrfToken(null);
       return;
@@ -37,14 +29,16 @@ function createDemoUser() {
 }
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(() => {
+    if (!DEMO_MODE) return null;
+    return isPublicAuthPath(window.location.pathname) ? null : createDemoUser();
+  });
+  const [loading, setLoading] = useState(!DEMO_MODE);
   const [authError, setAuthError] = useState(null);
 
-  // Check existing session on mount
   const checkSession = useCallback(async () => {
     if (DEMO_MODE) {
-      const demoUser = DEMO_PROTECTED_PATHS.has(window.location.pathname) ? createDemoUser() : null;
+      const demoUser = isPublicAuthPath(window.location.pathname) ? null : createDemoUser();
       setUser(demoUser);
       setLoading(false);
       return demoUser;
@@ -52,7 +46,6 @@ export function AuthProvider({ children }) {
     try {
       const userData = await api.get('/api/auth/me');
       setUser(userData);
-      // Fetch CSRF token for this active session
       try {
         const csrfData = await api.get('/api/auth/csrf-token');
         if (csrfData && csrfData.csrf_token) {
@@ -71,10 +64,32 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (DEMO_MODE) {
-      checkSession();
       return undefined;
     }
-    checkSession();
+    let mounted = true;
+    async function init() {
+      try {
+        const userData = await api.get('/api/auth/me');
+        if (!mounted) return;
+        setUser(userData);
+        try {
+          const csrfData = await api.get('/api/auth/csrf-token');
+          if (mounted && csrfData && csrfData.csrf_token) {
+            setCsrfToken(csrfData.csrf_token);
+          }
+        } catch {
+          // CSRF fetch fallback
+        }
+      } catch {
+        if (mounted) {
+          setUser(null);
+          setCsrfToken(null);
+        }
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    }
+    init();
 
     const handleUnauthorized = () => {
       setUser(null);
@@ -82,8 +97,11 @@ export function AuthProvider({ children }) {
     };
 
     window.addEventListener('finpilot:unauthorized', handleUnauthorized);
-    return () => window.removeEventListener('finpilot:unauthorized', handleUnauthorized);
-  }, [checkSession]);
+    return () => {
+      mounted = false;
+      window.removeEventListener('finpilot:unauthorized', handleUnauthorized);
+    };
+  }, []);
 
   const login = async (email, password) => {
     if (DEMO_MODE) {
@@ -169,6 +187,7 @@ export function AuthProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {

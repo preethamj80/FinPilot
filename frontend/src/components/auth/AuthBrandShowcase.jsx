@@ -5,72 +5,67 @@ import {
   ShieldCheck,
   ArrowUpRight,
   ArrowDownLeft,
-  PieChart as PieChartIcon,
   Bot,
-  Zap,
-  Lock,
 } from 'lucide-react';
 import BrandLogo from '../common/BrandLogo';
 
 export default function AuthBrandShowcase() {
   return (
-    <div className="relative w-full h-full bg-[var(--color-sidebar-bg)] text-slate-900 p-8 sm:p-10 lg:p-12 flex flex-col justify-between overflow-hidden select-none">
-      {/* Decorative Subtle Grid Pattern */}
+    <div
+      className="relative w-full h-full text-white p-8 sm:p-10 lg:p-12 flex flex-col justify-between overflow-hidden select-none"
+      style={{
+        background:
+          'radial-gradient(circle at 80% 15%, rgba(255,255,255,0.22) 0%, transparent 55%), linear-gradient(155deg, #686da4 0%, #8388b8 48%, #54598f 100%)',
+      }}
+    >
       <div
-        className="absolute inset-0 opacity-[0.03] pointer-events-none"
+        className="absolute inset-0 opacity-[0.06] pointer-events-none"
         style={{
-          backgroundImage:
-            'radial-gradient(circle at 1px 1px, var(--auth-grid-dot) 1px, transparent 0)',
+          backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.85) 1px, transparent 0)',
           backgroundSize: '24px 24px',
         }}
       />
 
-      {/* Top Header Content */}
       <div className="relative z-10 space-y-3">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/15 text-teal-300 border border-teal-400/30 text-[11px] font-bold uppercase tracking-widest shadow-xs">
-          <Sparkles className="w-3.5 h-3.5 text-teal-400" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-white border border-white/25 text-[11px] font-bold uppercase tracking-widest backdrop-blur-sm">
+          <Sparkles className="w-3.5 h-3.5 text-white" />
           Spend Smarter.
         </div>
 
-        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
+        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white leading-tight">
           Your Money. Your Future.{' '}
-          <span className="text-teal-300">
-            Under Control.
-          </span>
+          <span className="text-white/85">Under Control.</span>
         </h2>
 
-        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md font-normal">
-          Understand your spending, optimize your budget and make smarter financial decisions with FinPilot.
+        <p className="text-xs sm:text-sm text-white/80 leading-relaxed max-w-md font-normal">
+          Understand your spending, forecast your cashflow, and make smarter financial decisions with FinPilot.
         </p>
       </div>
 
-      {/* Centerpiece: High-End Mockup Dashboard Display */}
       <div className="relative z-10 my-6 sm:my-8">
-        <div className="relative mx-auto max-w-md rounded-3xl bg-[var(--color-card-bg)] border border-slate-700/60 p-5 sm:p-6 shadow-card space-y-4">
-          {/* Top Bar inside mockup */}
-          <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-            <div className="flex items-center gap-2">
-              <BrandLogo size={28} className="rounded-lg" />
+        <div className="relative mx-auto max-w-md rounded-[26px] bg-white/85 backdrop-blur-xl border border-white/70 p-5 sm:p-6 shadow-2xl space-y-4 text-slate-900">
+          <div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
+            <div className="flex items-center gap-2.5">
+              <BrandLogo size={30} variant="circle" />
               <div>
                 <span className="text-xs font-bold text-slate-900 tracking-tight">FinPilot Vault</span>
-                <span className="block text-[10px] text-teal-400 font-medium flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse" />
+                <span className="block text-[10px] text-emerald-600 font-medium flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Real-Time Active
                 </span>
               </div>
             </div>
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700/60">
-              Demo Preview
+            <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-accent-50 text-accent-700">
+              Preview
             </span>
           </div>
 
-          {/* 1. Floating Balance Card */}
-          <div className="p-4 rounded-2xl bg-[var(--color-elevated-bg)] border border-slate-700/80 space-y-2">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+          <div className="p-4 rounded-2xl bg-gradient-to-br from-white to-accent-50/70 border border-white space-y-2 shadow-sm">
+            <div className="flex items-center justify-between text-xs text-slate-500">
               <span className="uppercase tracking-wider font-semibold text-[10px]">
                 Available Liquid Cash
               </span>
-              <span className="inline-flex items-center gap-0.5 text-emerald-400 font-semibold text-[11px] bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+              <span className="inline-flex items-center gap-0.5 text-emerald-700 font-semibold text-[11px] bg-emerald-50 px-2 py-0.5 rounded-full">
                 <TrendingUp className="w-3 h-3" /> +14.2%
               </span>
             </div>
@@ -79,87 +74,54 @@ export default function AuthBrandShowcase() {
                 ₹1,48,500
               </span>
               <div className="text-right">
-                <span className="text-[10px] font-bold text-teal-300 block">Safe to Spend</span>
+                <span className="text-[10px] font-bold text-accent-600 block">Safe to Spend</span>
                 <span className="text-xs font-bold text-slate-900 font-tabular">₹4,950 /day</span>
               </div>
             </div>
           </div>
 
-          {/* 2. Inflow / Outflow Quick Visualizer */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/60">
-              <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-400 mb-1">
+            <div className="p-3 rounded-2xl bg-white/80 border border-slate-200/60">
+              <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 mb-1">
                 <ArrowDownLeft className="w-3.5 h-3.5" />
                 <span>Monthly Inflow</span>
               </div>
               <span className="text-sm font-bold text-slate-900 font-tabular">₹85,000</span>
-              <span className="text-[10px] text-slate-400 block mt-0.5">Salary & Returns</span>
+              <span className="text-[10px] text-slate-500 block mt-0.5">Salary &amp; Returns</span>
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-800/60 border border-slate-700/60">
-              <div className="flex items-center gap-1 text-[11px] font-semibold text-rose-400 mb-1">
+            <div className="p-3 rounded-2xl bg-white/80 border border-slate-200/60">
+              <div className="flex items-center gap-1 text-[11px] font-semibold text-rose-600 mb-1">
                 <ArrowUpRight className="w-3.5 h-3.5" />
                 <span>Monthly Outflow</span>
               </div>
               <span className="text-sm font-bold text-slate-900 font-tabular">₹32,400</span>
-              <span className="text-[10px] text-slate-400 block mt-0.5">Bills & Spending</span>
+              <span className="text-[10px] text-slate-500 block mt-0.5">Bills &amp; Spending</span>
             </div>
           </div>
 
-          {/* 3. Category Spending Mini Bars */}
-          <div className="p-3.5 rounded-2xl bg-slate-800/40 border border-slate-700/50 space-y-2">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-400">
-              <span>Category Outflows</span>
-              <span className="text-teal-400">62% Savings Margin</span>
-            </div>
-
-            <div className="space-y-1.5">
-              <div>
-                <div className="flex justify-between text-[11px] text-slate-300 mb-0.5">
-                  <span>Housing & Utilities</span>
-                  <span className="font-tabular font-medium">₹18,000 (55%)</span>
-                </div>
-                <div className="w-full bg-slate-700/60 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-teal-400 h-full rounded-full" style={{ width: '55%' }} />
-                </div>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-[11px] text-slate-300 mb-0.5">
-                  <span>Groceries & Food</span>
-                  <span className="font-tabular font-medium">₹8,400 (26%)</span>
-                </div>
-                <div className="w-full bg-slate-700/60 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-emerald-400 h-full rounded-full" style={{ width: '26%' }} />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 4. Small AI Coach Insight Pill */}
-          <div className="p-3 rounded-xl bg-teal-950/60 border border-teal-500/30 flex items-start gap-2.5">
-            <div className="p-1 rounded-lg bg-teal-500/20 text-teal-300 shrink-0 mt-0.5">
+          <div className="p-3 rounded-2xl bg-accent-950/90 border border-accent-200/70 flex items-start gap-2.5">
+            <div className="p-1.5 rounded-xl bg-accent-100 text-accent-700 shrink-0 mt-0.5">
               <Bot className="w-3.5 h-3.5" />
             </div>
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-teal-300 block">
-                AI Money Coach Insight
+              <span className="text-[10px] font-bold uppercase tracking-wider text-accent-700 block">
+                FinPilot Assistant
               </span>
-              <p className="text-[11px] text-slate-200 leading-snug mt-0.5">
-                "You're on track to save an extra <span className="font-bold text-teal-200">₹14,500</span> this month by optimizing flexible dining out."
+              <p className="text-[11px] text-slate-700 leading-snug mt-0.5">
+                &ldquo;Your savings margin is ahead of target this month with steady cashflow.&rdquo;
               </p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Bottom Footer Note */}
-      <div className="relative z-10 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+      <div className="relative z-10 pt-4 border-t border-white/20 flex items-center justify-between text-xs text-white/80">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-teal-400 shrink-0" />
+          <ShieldCheck className="w-4 h-4 text-white shrink-0" />
           <span>Local SQLite Vault</span>
         </div>
-        <span className="text-slate-500 text-[11px]">No third-party data tracking</span>
+        <span className="text-white/70 text-[11px]">Private &amp; session-protected</span>
       </div>
     </div>
   );

@@ -47,29 +47,24 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--color-outer-bg)] flex items-center justify-center p-4 sm:p-6 lg:p-10 font-sans selection:bg-teal-500 selection:text-slate-950">
-      {/* Centered Main Container with Soft Shadow and Rounded Corners */}
-      <div className="max-w-6xl w-full bg-[var(--color-card-bg)] rounded-3xl sm:rounded-[32px] shadow-2xl border border-[var(--color-border)] overflow-hidden flex flex-col lg:flex-row">
-        {/* ─────────────────────────────────────────────────────────────
-            LEFT SIDE (43% width): Login Form
-        ───────────────────────────────────────────────────────────── */}
-        <div className="w-full lg:w-[43%] p-8 sm:p-10 lg:p-12 flex flex-col justify-between bg-white shrink-0">
+    <div className="min-h-screen bg-[var(--color-outer-bg)] flex items-center justify-center p-4 sm:p-6 lg:p-10 font-sans">
+      <div className="max-w-6xl w-full bg-[var(--color-card-solid)] rounded-3xl sm:rounded-[32px] shadow-2xl border border-[var(--color-glass-edge)] overflow-hidden flex flex-col lg:flex-row">
+        <div className="w-full lg:w-[43%] p-8 sm:p-10 lg:p-12 flex flex-col justify-between bg-[var(--color-card-solid)] shrink-0">
           <div>
-            {/* FinPilot Header & Label */}
             <div className="flex items-center justify-between gap-3 mb-8">
               <div className="flex items-center gap-3">
-                <BrandLogo size={48} className="rounded-2xl" />
+                <BrandLogo size={44} variant="circle" />
                 <div>
-                  <span className="text-xl font-extrabold tracking-tight text-slate-900">
+                  <span className="text-xl font-extrabold tracking-tight text-[var(--color-text-primary)]">
                     FinPilot
                   </span>
-                  <span className="block text-[10px] font-bold text-teal-700 uppercase tracking-widest -mt-0.5">
+                  <span className="block text-[10px] font-bold text-[var(--color-primary)] uppercase tracking-widest -mt-0.5">
                     Personal Finance Intelligence
                   </span>
                 </div>
               </div>
 
-              <span className="text-[11px] font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200/60 hidden sm:inline-block">
+              <span className="text-[11px] font-semibold text-[var(--color-text-secondary)] bg-[var(--surface-raised)] px-3 py-1 rounded-full border border-[var(--color-border)] hidden sm:inline-block">
                 Secure Vault
               </span>
             </div>

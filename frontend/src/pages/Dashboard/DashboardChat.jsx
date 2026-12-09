@@ -1,39 +1,84 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bot, LoaderCircle, Send, Sparkles } from 'lucide-react';
+import {
+  LoaderCircle,
+  Mic,
+  MicOff,
+  PieChart,
+  RotateCcw,
+  Send,
+  Sparkles,
+  Wallet,
+  Wand2,
+} from 'lucide-react';
 import { api } from '../../api/client';
 import { DEMO_MODE } from '../../demo/demoMode';
+import { useFinance } from '../../context/FinanceContext';
+import BrandLogo from '../../components/common/BrandLogo';
 
 const SUGGESTIONS = [
-  'How much can I spend today?',
-  'Where did I spend most?',
-  'Summarize this month',
-  'How can I save more?',
+  { label: 'How much can I spend today?', icon: Wallet },
+  { label: 'Where did I spend most?', icon: PieChart },
+  { label: 'Summarize this month', icon: Sparkles },
+  { label: 'How can I save more?', icon: Wand2 },
 ];
 
-const INITIAL_MESSAGE = {
-  id: 'welcome',
-  role: 'assistant',
-  content: "I'm here to help. What do you need today?",
-};
+function formatAssistantLine(line) {
+  const cleaned = line.replace(/^\s*\*\s+/, '• ');
+  const parts = cleaned.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return <strong key={idx}>{part.slice(2, -2)}</strong>;
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+function AssistantMessageBody({ content }) {
+  const lines = String(content || '').split('\n');
+  return (
+    <div className="space-y-1 text-[0.78rem] leading-relaxed">
+      {lines.map((line, idx) => (
+        <p key={idx} className="m-0">
+          {formatAssistantLine(line)}
+        </p>
+      ))}
+    </div>
+  );
+}
 
 export default function DashboardChat() {
-  const [messages, setMessages] = useState([INITIAL_MESSAGE]);
+  const { notify } = useFinance();
+  const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
+  const [listening, setListening] = useState(false);
   const [error, setError] = useState('');
   const messageListRef = useRef(null);
+  const recognitionRef = useRef(null);
 
   useEffect(() => {
     const list = messageListRef.current;
     if (list) list.scrollTop = list.scrollHeight;
   }, [messages, sending]);
 
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {
+          // Ignore cleanup errors
+        }
+      }
+    };
+  }, []);
+
   async function sendMessage(value = draft) {
     const message = value.trim();
     if (!message || sending) return;
 
     const history = messages
-      .filter((item) => item.id !== 'welcome' && !item.localError)
+      .filter((item) => !item.localError)
       .map(({ role, content }) => ({ role, content }))
       .slice(-20);
     const userMessage = { id: `user-${Date.now()}`, role: 'user', content: message };
@@ -61,59 +106,168 @@ export default function DashboardChat() {
     sendMessage();
   }
 
+  function handleVoiceInput() {
+    if (listening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setListening(false);
+      return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      notify('Voice input is not supported in this browser. Please type your question.', 'warning');
+      return;
+    }
+
+    try {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript || '';
+        if (transcript) {
+          setDraft((prev) => (prev ? `${prev} ${transcript}` : transcript));
+        }
+      };
+      recognition.onerror = () => {
+        setListening(false);
+      };
+      recognition.onend = () => {
+        setListening(false);
+      };
+      recognitionRef.current = recognition;
+      setListening(true);
+      recognition.start();
+    } catch {
+      setListening(false);
+      notify('Could not start voice input.', 'warning');
+    }
+  }
+
+  const hasConversation = messages.length > 0;
+
   return (
-    <section className="dashboard-panel dashboard-chat-card" aria-label="FinPilot assistant">
-      <div className="dashboard-panel-heading">
-        <div className="dashboard-chat-title">
-          <span className="dashboard-chat-avatar"><Bot aria-hidden="true" /></span>
-          <span>
-            <p className="dashboard-eyebrow">FinPilot assistant</p>
-            <h2>What do you need today?</h2>
-          </span>
+    <section className="paykey-card dashboard-chat-card" aria-label="FinPilot assistant">
+      {!hasConversation ? (
+        <div className="dashboard-chat-welcome">
+          <div className="dashboard-chat-hero">
+            <BrandLogo size={54} variant="circle" className="shadow-md" />
+            <h2>
+              I&apos;m here to help. What do
+              <span>you <strong>need today?</strong></span>
+            </h2>
+            {DEMO_MODE && (
+              <p className="dashboard-chat-demo-pill">
+                <Sparkles aria-hidden="true" />
+                <span>Demo AI · synthetic sample data</span>
+              </p>
+            )}
+          </div>
+
+          <ul className="dashboard-chat-suggestion-list" aria-label="Suggested questions">
+            {SUGGESTIONS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <li key={item.label}>
+                  <button
+                    type="button"
+                    onClick={() => sendMessage(item.label)}
+                    disabled={sending}
+                  >
+                    <Icon aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </div>
-        <span className={`dashboard-chat-status${sending ? ' is-busy' : ''}`} title={sending ? 'Preparing a reply' : 'Assistant ready'}>
-          {sending ? <LoaderCircle aria-hidden="true" /> : <span className="dashboard-online-dot" aria-hidden="true" />}
-          <span className="sr-only">{sending ? 'Assistant is responding' : 'Assistant ready'}</span>
-        </span>
-      </div>
-
-      {DEMO_MODE && <p className="dashboard-chat-demo-label"><Sparkles aria-hidden="true" /> Illustrative demo replies · synthetic data only</p>}
-
-      <div className="dashboard-chat-messages" ref={messageListRef} role="log" aria-live="polite" aria-relevant="additions text">
-        {messages.map((item) => (
-          <div key={item.id} className={`dashboard-chat-message is-${item.role}${item.localError ? ' is-error' : ''}`}>
-            <p>{item.content}</p>
+      ) : (
+        <div className="dashboard-chat-active">
+          <div className="dashboard-chat-active__header">
+            <div className="flex items-center gap-2 min-w-0">
+              <BrandLogo size={30} variant="circle" />
+              <div className="min-w-0">
+                <strong className="text-xs font-bold text-[var(--color-text-primary)] block truncate">
+                  FinPilot Assistant
+                </strong>
+                <span className="text-[11px] text-[var(--color-positive)] flex items-center gap-1">
+                  <span className="dashboard-online-dot" aria-hidden="true" />
+                  {sending ? 'Thinking…' : 'Ready'}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setMessages([]);
+                setError('');
+              }}
+              className="paykey-circle-arrow"
+              title="New conversation"
+              aria-label="Reset chat"
+            >
+              <RotateCcw aria-hidden="true" />
+            </button>
           </div>
-        ))}
-        {sending && (
-          <div className="dashboard-chat-message is-assistant dashboard-chat-loading" aria-label="FinPilot is preparing a reply">
-            <span /><span /><span />
+
+          <div
+            className="dashboard-chat-messages"
+            ref={messageListRef}
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions text"
+          >
+            {messages.map((item) => (
+              <div key={item.id} className={`dashboard-chat-message is-${item.role}`}>
+                {item.role === 'assistant' ? (
+                  <AssistantMessageBody content={item.content} />
+                ) : (
+                  <p>{item.content}</p>
+                )}
+              </div>
+            ))}
+            {sending && (
+              <div className="dashboard-chat-message is-assistant dashboard-chat-loading" aria-label="FinPilot is preparing a reply">
+                <span /><span /><span />
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {error && <p className="dashboard-chat-error" role="status">{error}</p>}
 
-      <div className="dashboard-chat-suggestions" aria-label="Suggested questions">
-        {SUGGESTIONS.map((suggestion) => (
-          <button key={suggestion} type="button" onClick={() => sendMessage(suggestion)} disabled={sending}>
-            {suggestion}
+      <form className="dashboard-chat-composer-row" onSubmit={handleSubmit}>
+        <div className="dashboard-chat-input-pill">
+          <input
+            type="text"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            aria-label="Ask FinPilot a question"
+            placeholder="Type a message..."
+            maxLength={2000}
+            disabled={sending}
+          />
+          <button
+            type="button"
+            onClick={handleVoiceInput}
+            aria-label={listening ? 'Stop voice input' : 'Voice input'}
+            title={listening ? 'Stop listening' : 'Voice input'}
+            className={`dashboard-chat-mic${listening ? ' is-listening' : ''}`}
+          >
+            {listening ? <MicOff aria-hidden="true" /> : <Mic aria-hidden="true" />}
           </button>
-        ))}
-      </div>
-
-      <form className="dashboard-chat-composer" onSubmit={handleSubmit}>
-        <input
-          type="text"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          aria-label="Ask FinPilot a question"
-          placeholder="Ask about your finances…"
-          maxLength={2000}
-          disabled={sending}
-        />
-        <button type="submit" aria-label="Send message" title="Send message" disabled={sending || !draft.trim()}>
-          <Send aria-hidden="true" />
+        </div>
+        <button
+          type="submit"
+          className="dashboard-chat-send"
+          aria-label="Send message"
+          title="Send message"
+          disabled={sending || !draft.trim()}
+        >
+          {sending ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Send aria-hidden="true" />}
         </button>
       </form>
     </section>

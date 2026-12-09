@@ -1,15 +1,15 @@
 import React from 'react';
-import Sidebar from './Sidebar';
 import Navbar from './Navbar';
 import ToastContainer from '../common/ToastContainer';
 import AddTransactionModal from '../transactions/AddTransactionModal';
+import SettingsModal from '../settings/SettingsModal';
 import DemoNotice from '../common/DemoNotice';
 
 export default function Layout({ children }) {
   return (
     <div className="app-stage">
       <div className="app-shell">
-        <Sidebar />
+        <div className="app-gradient-band" aria-hidden="true" />
         <div className="app-content">
           <Navbar />
           <div className="app-demo-banner">
@@ -23,6 +23,7 @@ export default function Layout({ children }) {
 
       <ToastContainer />
       <AddTransactionModal />
+      <SettingsModal />
     </div>
   );
 }

@@ -6,7 +6,9 @@ export function FinanceProvider({ children }) {
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [isAddTxModalOpen, setIsAddTxModalOpen] = useState(false);
   const [addTxDefaultType, setAddTxDefaultType] = useState('Expense');
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState('All');
+  const [txSearchPrefill, setTxSearchPrefill] = useState('');
   const [toasts, setToasts] = useState([]);
   const [notifications, setNotifications] = useState([]);
 
@@ -35,6 +37,14 @@ export function FinanceProvider({ children }) {
     setIsAddTxModalOpen(false);
   }, []);
 
+  const openSettings = useCallback(() => {
+    setIsSettingsOpen(true);
+  }, []);
+
+  const closeSettings = useCallback(() => {
+    setIsSettingsOpen(false);
+  }, []);
+
   return (
     <FinanceContext.Provider
       value={{
@@ -44,8 +54,13 @@ export function FinanceProvider({ children }) {
         addTxDefaultType,
         openAddTx,
         closeAddTx,
+        isSettingsOpen,
+        openSettings,
+        closeSettings,
         selectedCategoryFilter,
         filterByCategory,
+        txSearchPrefill,
+        setTxSearchPrefill,
         notify,
         toasts,
         notifications,
@@ -57,6 +72,7 @@ export function FinanceProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react/only-export-components
 export function useFinance() {
   const context = useContext(FinanceContext);
   if (!context) {

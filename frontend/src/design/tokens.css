@@ -1,283 +1,264 @@
-/* FinPilot charcoal and cyan design system. Dark mode remains the default. */
-:root {
-  color-scheme: dark;
+/* FinPilot Pay-Key inspired light frosted theme (default) + dark mode toggle. */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
 
-  /* Shared type scale. Inter is used when installed; native system UI fonts
-     provide a close, crisp fallback without a remote font dependency. */
+  /* Shared type scale */
   --font-family-sans: Inter, "Segoe UI Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --type-xs: 0.8125rem;
-  --type-sm: 0.9375rem;
-  --type-base: 1rem;
+  --type-sm: 0.9rem;
+  --type-base: 0.96875rem;
   --type-lg: 1.125rem;
   --type-xl: 1.25rem;
   --type-2xl: 1.875rem;
   --type-3xl: 2rem;
   --type-4xl: 2.25rem;
   --type-label: 0.875rem;
-  --type-control: 1rem;
-  --type-button: 0.875rem;
-  --type-table: 0.875rem;
+  --type-control: 0.9375rem;
+  --type-button: 0.84rem;
+  --type-table: 0.84rem;
   --type-micro: 0.75rem;
+  --font-weight-heading: 620;
 
-  --color-outer-bg: #080808;
-  --color-bg: #080808;
-  --color-sidebar-bg: #1C1C1C;
-  --color-navbar-bg: #1C1C1C;
-  --color-card-bg: #1D1D1D;
-  --color-secondary-bg: #252525;
-  --color-elevated-bg: #252525;
-  --color-input-bg: #101010;
-  --color-primary: #24ADD7;
-  --color-primary-violet: var(--color-primary);
-  --color-lavender: #75D2ED;
-  --color-cyan: #24ADD7;
-  --color-emerald: #31C46A;
-  --color-expense-pink: #E5484D;
-  --color-text-primary: #F5F5F5;
-  --color-text-secondary: #A1A1A1;
-  --color-text-strong: #E6E6E6;
-  --color-text-muted: #747474;
-  --color-border: #303030;
-  --color-gold: var(--color-primary-violet);
-  --color-sage: var(--color-lavender);
-  --color-positive: var(--color-emerald);
-  --color-negative: var(--color-expense-pink);
-  --color-warning: #F39330;
-  --color-on-primary: #061114;
-  --color-on-negative: #200608;
-  --surface-raised: var(--color-elevated-bg);
-  --color-overlay-rgb: 0 0 0;
-  --auth-grid-dot: rgba(245, 245, 245, 0.5);
-  --shadow-soft: 0 8px 24px rgba(0, 0, 0, .18);
+  /* Light Pay Key palette */
+  --color-outer-bg: #e7edf4;
+  --color-bg: #eef1f8;
+  --color-sidebar-bg: #ffffff;
+  --color-navbar-bg: transparent;
+  --color-card-bg: rgba(255, 255, 255, 0.78);
+  --color-card-solid: #ffffff;
+  --color-secondary-bg: rgba(240, 243, 251, 0.85);
+  --color-elevated-bg: #ffffff;
+  --color-input-bg: #f3f4fa;
+  --color-primary: #5257b8;
+  --color-primary-violet: #5257b8;
+  --color-lavender: #8b8fb8;
+  --color-cyan: #5257b8;
+  --color-emerald: #179b73;
+  --color-expense-pink: #df4d66;
+  --color-text-primary: #1a1d2e;
+  --color-text-secondary: #686d85;
+  --color-text-strong: #2d324c;
+  --color-text-muted: #8b90a8;
+  --color-border: rgba(139, 143, 184, 0.16);
+  --color-glass-edge: rgba(255, 255, 255, 0.76);
+  --color-gold: #5257b8;
+  --color-sage: #6d72a6;
+  --color-positive: #179b73;
+  --color-negative: #df4d66;
+  --color-warning: #d9821f;
+  --color-on-primary: #ffffff;
+  --color-on-negative: #ffffff;
+  --surface-raised: rgba(244, 246, 253, 0.92);
+  --color-overlay-rgb: 22 25 46;
+  --auth-grid-dot: rgba(82, 87, 184, 0.25);
 
-  /* Tailwind's generated color utilities read these theme-aware RGB values. */
-  --tw-white: 245 245 245;
-  --tw-black: 8 8 8;
-  --tw-slate-50: 16 16 16;
-  --tw-slate-100: 29 29 29;
-  --tw-slate-200: 37 37 37;
-  --tw-slate-300: 48 48 48;
-  --tw-slate-400: 116 116 116;
-  --tw-slate-500: 161 161 161;
-  --tw-slate-600: 190 190 190;
-  --tw-slate-700: 230 230 230;
-  --tw-slate-800: 37 37 37;
-  --tw-slate-900: 8 8 8;
-  --tw-slate-950: 8 8 8;
+  --radius-card: 24px;
+  --radius-app-shell: 28px;
+  --glass-card-blur: 20px;
+  --glass-card-background: rgba(255, 255, 255, 0.78);
 
-  --tw-accent-50: 9 29 35;
-  --tw-accent-100: 10 49 61;
-  --tw-accent-200: 10 82 103;
-  --tw-accent-300: 96 205 232;
-  --tw-accent-400: 36 173 215;
-  --tw-accent-500: 22 153 190;
-  --tw-accent-600: 10 135 175;
-  --tw-accent-700: 8 107 139;
-  --tw-accent-800: 8 79 103;
-  --tw-accent-900: 9 36 46;
-  --tw-accent-950: 6 21 27;
+  --shadow-soft: 0 12px 34px rgba(72, 79, 128, 0.08), 0 2px 8px rgba(72, 79, 128, 0.04);
+  --shadow-card-hover: 0 16px 40px rgba(72, 79, 128, 0.13);
+  --shadow-shell: 0 28px 80px rgba(45, 53, 98, 0.14);
 
-  --tw-cyan-50: 9 29 35;
-  --tw-cyan-100: 10 49 61;
-  --tw-cyan-200: 10 82 103;
-  --tw-cyan-300: 96 205 232;
-  --tw-cyan-400: 36 173 215;
-  --tw-cyan-500: 22 153 190;
-  --tw-cyan-600: 10 135 175;
-  --tw-cyan-700: 8 107 139;
-  --tw-cyan-800: 8 79 103;
-  --tw-cyan-900: 9 36 46;
-  --tw-cyan-950: 6 21 27;
+  --header-band-bg:
+    radial-gradient(ellipse 68% 95% at 72% 16%, rgba(255, 255, 255, 0.34) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 85% at 14% 12%, rgba(102, 107, 168, 0.45) 0%, transparent 68%),
+    linear-gradient(180deg, #7478aa 0%, #8b8fb8 34%, #b9bedb 62%, #e9ecf5 88%, #eef1f8 100%);
+  --insight-banner-bg:
+    radial-gradient(circle at 90% 95%, rgba(255, 255, 255, 0.14) 0%, transparent 55%),
+    linear-gradient(135deg, #7e83b7 0%, #5e6399 58%, #4c5286 100%);
 
-  --tw-positive-50: 14 42 25;
-  --tw-positive-100: 20 64 36;
-  --tw-positive-200: 26 91 49;
-  --tw-positive-300: 93 221 139;
-  --tw-positive-400: 49 196 106;
-  --tw-positive-500: 49 196 106;
-  --tw-positive-600: 35 161 84;
-  --tw-positive-700: 27 128 66;
-  --tw-positive-800: 20 91 48;
-  --tw-positive-900: 14 42 25;
+  --chart-grid: rgba(139, 143, 184, 0.22);
+  --chart-income: #4d52a8;
+  --chart-expense: #19a382;
+  --chart-primary: #5257b8;
+  --chart-secondary: #19a382;
 
-  --tw-negative-50: 53 20 22;
-  --tw-negative-100: 77 27 30;
-  --tw-negative-200: 112 36 40;
-  --tw-negative-300: 242 112 116;
-  --tw-negative-400: 229 72 77;
-  --tw-negative-500: 229 72 77;
-  --tw-negative-600: 202 53 59;
-  --tw-negative-700: 164 41 46;
-  --tw-negative-800: 120 31 35;
-  --tw-negative-900: 53 20 22;
-
-  --tw-warning-50: 48 30 12;
-  --tw-warning-100: 77 48 17;
-  --tw-warning-200: 117 70 20;
-  --tw-warning-300: 255 184 92;
-  --tw-warning-400: 243 147 48;
-  --tw-warning-500: 223 123 22;
-  --tw-warning-600: 190 99 12;
-  --tw-warning-700: 151 75 9;
-  --tw-warning-800: 107 53 8;
-  --tw-warning-900: 48 30 12;
-
-  --tw-info-50: 15 31 39;
-  --tw-info-100: 20 47 60;
-  --tw-info-200: 29 75 96;
-  --tw-info-300: 128 183 207;
-  --tw-info-400: 91 158 187;
-  --tw-info-500: 58 132 163;
-  --tw-info-600: 38 108 139;
-  --tw-info-700: 30 84 109;
-  --tw-info-800: 23 63 82;
-  --tw-info-900: 15 31 39;
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-
-  --color-outer-bg: #F3F5F6;
-  --color-bg: #F3F5F6;
-  --color-sidebar-bg: #FFFFFF;
-  --color-navbar-bg: #FFFFFF;
-  --color-card-bg: #FFFFFF;
-  --color-secondary-bg: #F0F2F3;
-  --color-elevated-bg: #E8ECEE;
-  --color-input-bg: #FFFFFF;
-  --color-primary: #087F9E;
-  --color-primary-violet: var(--color-primary);
-  --color-lavender: #286F85;
-  --color-cyan: #087F9E;
-  --color-emerald: #18804F;
-  --color-expense-pink: #C4333A;
-  --color-text-primary: #1B1F23;
-  --color-text-secondary: #626A73;
-  --color-text-strong: #3A4148;
-  --color-text-muted: #737B84;
-  --color-border: #D6DADD;
-  --color-gold: var(--color-primary-violet);
-  --color-sage: #527784;
-  --color-positive: var(--color-emerald);
-  --color-negative: var(--color-expense-pink);
-  --color-warning: #A85C00;
-  --color-on-primary: #FFFFFF;
-  --color-on-negative: #FFFFFF;
-  --surface-raised: var(--color-elevated-bg);
-  --color-overlay-rgb: 15 18 20;
-  --auth-grid-dot: rgba(27, 31, 35, 0.34);
-  --shadow-soft: 0 8px 24px rgba(24, 32, 38, .08);
-
+  /* Tailwind semantic RGB tokens */
   --tw-white: 255 255 255;
-  --tw-black: 27 31 35;
-  --tw-slate-50: 240 242 243;
+  --tw-black: 26 29 46;
+  --tw-slate-50: 245 246 251;
   --tw-slate-100: 255 255 255;
-  --tw-slate-200: 240 242 243;
-  --tw-slate-300: 214 218 221;
-  --tw-slate-400: 115 123 132;
-  --tw-slate-500: 98 106 115;
-  --tw-slate-600: 76 84 91;
-  --tw-slate-700: 58 65 72;
-  --tw-slate-800: 240 242 243;
-  --tw-slate-900: 243 245 246;
+  --tw-slate-200: 235 238 247;
+  --tw-slate-300: 214 218 234;
+  --tw-slate-400: 139 144 168;
+  --tw-slate-500: 104 109 133;
+  --tw-slate-600: 79 84 108;
+  --tw-slate-700: 45 50 76;
+  --tw-slate-800: 239 242 250;
+  --tw-slate-900: 26 29 46;
   --tw-slate-950: 255 255 255;
 
-  --tw-accent-50: 225 244 248;
-  --tw-accent-100: 203 235 241;
-  --tw-accent-200: 164 218 230;
-  --tw-accent-300: 80 167 190;
-  --tw-accent-400: 8 127 158;
-  --tw-accent-500: 8 127 158;
-  --tw-accent-600: 7 111 139;
-  --tw-accent-700: 6 91 115;
-  --tw-accent-800: 5 70 89;
-  --tw-accent-900: 4 52 66;
-  --tw-accent-950: 230 244 247;
+  --tw-accent-50: 238 240 252;
+  --tw-accent-100: 223 226 249;
+  --tw-accent-200: 196 201 242;
+  --tw-accent-300: 151 158 228;
+  --tw-accent-400: 108 114 206;
+  --tw-accent-500: 82 87 184;
+  --tw-accent-600: 71 76 164;
+  --tw-accent-700: 57 62 138;
+  --tw-accent-800: 44 48 110;
+  --tw-accent-900: 34 37 86;
+  --tw-accent-950: 244 245 253;
 
-  --tw-cyan-50: 225 244 248;
-  --tw-cyan-100: 203 235 241;
-  --tw-cyan-200: 164 218 230;
-  --tw-cyan-300: 80 167 190;
-  --tw-cyan-400: 8 127 158;
-  --tw-cyan-500: 8 127 158;
-  --tw-cyan-600: 7 111 139;
-  --tw-cyan-700: 6 91 115;
-  --tw-cyan-800: 5 70 89;
-  --tw-cyan-900: 225 244 248;
-  --tw-cyan-950: 236 248 250;
+  --tw-cyan-50: 238 240 252;
+  --tw-cyan-100: 223 226 249;
+  --tw-cyan-200: 196 201 242;
+  --tw-cyan-300: 151 158 228;
+  --tw-cyan-400: 108 114 206;
+  --tw-cyan-500: 82 87 184;
+  --tw-cyan-600: 71 76 164;
+  --tw-cyan-700: 57 62 138;
+  --tw-cyan-800: 44 48 110;
+  --tw-cyan-900: 238 240 252;
+  --tw-cyan-950: 246 247 253;
 
-  --tw-positive-50: 229 245 236;
-  --tw-positive-100: 211 237 222;
-  --tw-positive-200: 172 219 194;
-  --tw-positive-300: 87 177 125;
-  --tw-positive-400: 24 128 79;
-  --tw-positive-500: 24 128 79;
-  --tw-positive-600: 19 109 67;
-  --tw-positive-700: 16 89 56;
-  --tw-positive-800: 14 69 45;
-  --tw-positive-900: 229 245 236;
+  --tw-positive-50: 232 248 242;
+  --tw-positive-100: 207 241 229;
+  --tw-positive-200: 162 225 203;
+  --tw-positive-300: 92 197 162;
+  --tw-positive-400: 25 163 130;
+  --tw-positive-500: 23 155 115;
+  --tw-positive-600: 18 128 96;
+  --tw-positive-700: 15 103 78;
+  --tw-positive-800: 12 80 61;
+  --tw-positive-900: 232 248 242;
 
-  --tw-negative-50: 250 235 236;
-  --tw-negative-100: 246 216 218;
-  --tw-negative-200: 237 184 187;
-  --tw-negative-300: 218 105 110;
-  --tw-negative-400: 196 51 58;
-  --tw-negative-500: 196 51 58;
-  --tw-negative-600: 174 43 50;
-  --tw-negative-700: 147 36 42;
-  --tw-negative-800: 117 29 34;
-  --tw-negative-900: 250 235 236;
+  --tw-negative-50: 253 237 240;
+  --tw-negative-100: 250 218 224;
+  --tw-negative-200: 244 185 196;
+  --tw-negative-300: 233 118 139;
+  --tw-negative-400: 223 77 102;
+  --tw-negative-500: 223 77 102;
+  --tw-negative-600: 197 58 83;
+  --tw-negative-700: 164 44 66;
+  --tw-negative-800: 131 35 53;
+  --tw-negative-900: 253 237 240;
 
-  --tw-warning-50: 252 242 229;
-  --tw-warning-100: 248 228 202;
-  --tw-warning-200: 239 202 155;
-  --tw-warning-300: 208 143 56;
-  --tw-warning-400: 168 92 0;
-  --tw-warning-500: 148 77 0;
-  --tw-warning-600: 136 69 0;
-  --tw-warning-700: 118 59 0;
-  --tw-warning-800: 97 49 0;
-  --tw-warning-900: 252 242 229;
+  --tw-warning-50: 254 244 232;
+  --tw-warning-100: 252 230 204;
+  --tw-warning-200: 247 204 156;
+  --tw-warning-300: 233 158 76;
+  --tw-warning-400: 217 130 31;
+  --tw-warning-500: 192 110 20;
+  --tw-warning-600: 163 90 14;
+  --tw-warning-700: 132 72 11;
+  --tw-warning-800: 102 56 9;
+  --tw-warning-900: 254 244 232;
 
-  --tw-info-50: 230 241 246;
-  --tw-info-100: 215 232 239;
-  --tw-info-200: 184 214 226;
-  --tw-info-300: 112 168 190;
-  --tw-info-400: 52 121 149;
-  --tw-info-500: 40 105 132;
-  --tw-info-600: 32 88 112;
-  --tw-info-700: 26 72 92;
-  --tw-info-800: 20 57 73;
-  --tw-info-900: 230 241 246;
+  --tw-info-50: 238 240 252;
+  --tw-info-100: 223 226 249;
+  --tw-info-200: 196 201 242;
+  --tw-info-300: 145 151 224;
+  --tw-info-400: 96 102 198;
+  --tw-info-500: 76 81 174;
+  --tw-info-600: 61 66 150;
+  --tw-info-700: 49 53 125;
+  --tw-info-800: 38 41 99;
+  --tw-info-900: 238 240 252;
 }
 
-/* Shared dashboard and shell tokens. */
-:root {
-  --font-weight-heading: 560;
-  --radius-card: 18px;
-  --radius-app-shell: 24px;
-  --glass-card-blur: 12px;
-  --glass-card-background: var(--color-card-bg);
-  --app-background-gradient: linear-gradient(145deg, #101010 0%, #0b0b0b 48%, #101010 100%);
-  --chart-grid: #343434;
-  --chart-income: #24ADD7;
-  --chart-expense: #31C46A;
-  --chart-primary: #24ADD7;
-  --chart-secondary: #31C46A;
-  --accent: var(--color-primary);
-  --accent-bg: var(--color-secondary-bg);
-  --accent-border: var(--color-border);
-  --border: var(--color-border);
-  --shadow: var(--shadow-soft);
-  --text-h: var(--color-text-primary);
-  --social-bg: var(--color-secondary-bg);
-}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 
-:root[data-theme="light"] {
-  --app-background-gradient: linear-gradient(145deg, #f7f9fa 0%, #edf1f3 52%, #f7f9fa 100%);
-  --chart-grid: #d9dfe2;
-  --chart-income: #087F9E;
-  --chart-expense: #18804F;
-  --chart-primary: #087F9E;
-  --chart-secondary: #18804F;
+  --color-outer-bg: #0c0e17;
+  --color-bg: #111422;
+  --color-sidebar-bg: #181c2f;
+  --color-navbar-bg: transparent;
+  --color-card-bg: rgba(25, 29, 47, 0.84);
+  --color-card-solid: #1a1e31;
+  --color-secondary-bg: rgba(34, 39, 63, 0.85);
+  --color-elevated-bg: #22273f;
+  --color-input-bg: #151829;
+  --color-primary: #8288f5;
+  --color-primary-violet: #8288f5;
+  --color-lavender: #9fa4df;
+  --color-cyan: #8288f5;
+  --color-emerald: #2fd19f;
+  --color-expense-pink: #f46c84;
+  --color-text-primary: #f1f3fb;
+  --color-text-secondary: #a4aac6;
+  --color-text-strong: #dde1f3;
+  --color-text-muted: #767d9d;
+  --color-border: rgba(139, 143, 184, 0.16);
+  --color-glass-edge: rgba(255, 255, 255, 0.08);
+  --color-gold: #8288f5;
+  --color-sage: #9fa4df;
+  --color-positive: #2fd19f;
+  --color-negative: #f46c84;
+  --color-warning: #f5a642;
+  --color-on-primary: #ffffff;
+  --color-on-negative: #ffffff;
+  --surface-raised: #22273f;
+  --color-overlay-rgb: 5 7 14;
+  --auth-grid-dot: rgba(159, 164, 223, 0.35);
+
+  --glass-card-background: rgba(25, 29, 47, 0.84);
+  --shadow-soft: 0 14px 36px rgba(4, 6, 14, 0.38);
+  --shadow-card-hover: 0 18px 44px rgba(4, 6, 14, 0.48);
+  --shadow-shell: 0 28px 80px rgba(0, 0, 0, 0.55);
+
+  --header-band-bg:
+    radial-gradient(ellipse 64% 90% at 72% 16%, rgba(130, 136, 245, 0.16) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 85% at 14% 12%, rgba(82, 87, 184, 0.28) 0%, transparent 68%),
+    linear-gradient(180deg, #2d3156 0%, #232744 45%, #16192b 82%, #111422 100%);
+  --insight-banner-bg:
+    radial-gradient(circle at 90% 95%, rgba(159, 164, 223, 0.14) 0%, transparent 55%),
+    linear-gradient(135deg, #434987 0%, #313667 58%, #252951 100%);
+
+  --chart-grid: rgba(164, 170, 198, 0.16);
+  --chart-income: #8288f5;
+  --chart-expense: #2fd19f;
+  --chart-primary: #8288f5;
+  --chart-secondary: #2fd19f;
+
+  --tw-white: 26 30 49;
+  --tw-black: 241 243 251;
+  --tw-slate-50: 21 24 41;
+  --tw-slate-100: 26 30 49;
+  --tw-slate-200: 38 43 69;
+  --tw-slate-300: 54 61 96;
+  --tw-slate-400: 132 138 168;
+  --tw-slate-500: 164 170 198;
+  --tw-slate-600: 196 201 224;
+  --tw-slate-700: 224 228 245;
+  --tw-slate-800: 34 39 63;
+  --tw-slate-900: 241 243 251;
+  --tw-slate-950: 17 20 34;
+
+  --tw-accent-50: 29 33 62;
+  --tw-accent-100: 40 46 86;
+  --tw-accent-200: 57 65 122;
+  --tw-accent-300: 159 164 223;
+  --tw-accent-400: 130 136 245;
+  --tw-accent-500: 130 136 245;
+  --tw-accent-600: 112 118 228;
+  --tw-accent-700: 93 99 204;
+  --tw-accent-800: 71 77 168;
+  --tw-accent-900: 36 41 79;
+  --tw-accent-950: 22 25 48;
+
+  --tw-positive-50: 15 47 39;
+  --tw-positive-100: 21 69 57;
+  --tw-positive-200: 29 98 81;
+  --tw-positive-300: 88 224 181;
+  --tw-positive-400: 47 209 159;
+  --tw-positive-500: 47 209 159;
+  --tw-positive-600: 33 175 132;
+  --tw-positive-700: 25 138 103;
+  --tw-positive-800: 19 101 76;
+  --tw-positive-900: 15 47 39;
+
+  --tw-negative-50: 59 22 33;
+  --tw-negative-100: 84 31 46;
+  --tw-negative-200: 120 43 65;
+  --tw-negative-300: 249 144 162;
+  --tw-negative-400: 244 108 132;
+  --tw-negative-500: 244 108 132;
+  --tw-negative-600: 221 82 108;
+  --tw-negative-700: 184 62 85;
+  --tw-negative-800: 138 45 63;
+  --tw-negative-900: 59 22 33;
 }

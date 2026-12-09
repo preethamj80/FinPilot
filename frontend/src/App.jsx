@@ -8,24 +8,19 @@ import OnboardingModal from './components/onboarding/OnboardingModal';
 import { DEMO_MODE } from './demo/demoMode';
 import { ThemeProvider } from './context/ThemeContext';
 
-// Pages
 import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
 import Dashboard from './pages/Dashboard/Dashboard';
 import Transactions from './pages/Transactions/Transactions';
-import Budgets from './pages/Budgets/Budgets';
-import BudgetOptimizer from './pages/BudgetOptimizer/BudgetOptimizer';
-import Coach from './pages/Coach/Coach';
-import Simulator from './pages/Simulator/Simulator';
-import Insights from './pages/Insights/Insights';
-import Settings from './pages/Settings/Settings';
+import Analytics from './pages/Analytics/Analytics';
+import Cashflow from './pages/Cashflow/Cashflow';
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[var(--color-outer-bg)] flex items-center justify-center">
         <LoadingSpinner text="Checking secure session vault..." />
       </div>
     );
@@ -48,7 +43,7 @@ function PublicRoute({ children }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[var(--color-outer-bg)] flex items-center justify-center">
         <LoadingSpinner text="Loading..." />
       </div>
     );
@@ -70,26 +65,27 @@ class ErrorBoundary extends React.Component {
     return { hasError: true, error };
   }
   componentDidCatch(error, errorInfo) {
-    console.error("ErrorBoundary caught:", error, errorInfo);
+    console.error('ErrorBoundary caught:', error, errorInfo);
   }
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-rose-200 p-6 text-center space-y-4">
+        <div className="min-h-screen bg-[var(--color-outer-bg)] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-[var(--color-card-solid)] rounded-3xl shadow-xl border border-rose-200 p-6 text-center space-y-4">
             <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl font-bold">
               !
             </div>
-            <h2 className="text-xl font-bold text-slate-800">Something went wrong</h2>
-            <p className="text-xs text-rose-600 font-mono bg-rose-50 p-3 rounded-lg overflow-auto max-h-32 text-left">
+            <h2 className="text-xl font-bold text-[var(--color-text-primary)]">Something went wrong</h2>
+            <p className="text-xs text-rose-600 font-mono bg-rose-50 p-3 rounded-xl overflow-auto max-h-32 text-left">
               {this.state.error?.message || String(this.state.error)}
             </p>
             <button
+              type="button"
               onClick={() => {
                 this.setState({ hasError: false, error: null });
                 window.location.href = '/';
               }}
-              className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-medium text-sm rounded-xl transition cursor-pointer"
+              className="px-5 py-2.5 bg-[var(--color-primary)] text-white font-semibold text-sm rounded-full transition cursor-pointer"
             >
               Return to Dashboard
             </button>
@@ -109,7 +105,6 @@ export default function App() {
           <FinanceProvider>
             <BrowserRouter>
               <Routes>
-                {/* Public Auth Routes */}
                 <Route
                   path="/login"
                   element={
@@ -127,7 +122,6 @@ export default function App() {
                   )}
                 />
 
-                {/* Protected App Routes */}
                 <Route
                   path="/"
                   element={
@@ -145,55 +139,23 @@ export default function App() {
                   }
                 />
                 <Route
-                  path="/budgets"
+                  path="/analytics"
                   element={
                     <ProtectedRoute>
-                      <Budgets />
+                      <Analytics />
                     </ProtectedRoute>
                   }
                 />
                 <Route
-                  path="/budget-optimizer"
+                  path="/cashflow"
                   element={
                     <ProtectedRoute>
-                      <BudgetOptimizer />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/coach"
-                  element={
-                    <ProtectedRoute>
-                      <Coach />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/simulator"
-                  element={
-                    <ProtectedRoute>
-                      <Simulator />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/insights"
-                  element={
-                    <ProtectedRoute>
-                      <Insights />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="/settings"
-                  element={
-                    <ProtectedRoute>
-                      <Settings />
+                      <Cashflow />
                     </ProtectedRoute>
                   }
                 />
 
-                {/* Fallback */}
+                {/* Redirect any old or unknown URL to Dashboard */}
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </BrowserRouter>

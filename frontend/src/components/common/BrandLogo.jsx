@@ -1,29 +1,40 @@
-import React, { useState } from 'react';
-import mascot from '../../assets/finpilot-mascot.png';
+import React from 'react';
 
-export default function BrandLogo({ size = 48, className = '' }) {
-  const [imageFailed, setImageFailed] = useState(false);
-
+export default function BrandLogo({ size = 38, className = '', variant = 'circle' }) {
+  const radiusClass = variant === 'circle' ? 'rounded-full' : 'rounded-2xl';
   return (
     <span
       role="img"
       aria-label="FinPilot logo"
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}
-      style={{ width: size, height: size }}
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden ${radiusClass} shadow-sm ${className}`}
+      style={{
+        width: size,
+        height: size,
+        background: 'linear-gradient(145deg, #2d336b 0%, #3d438a 100%)',
+      }}
     >
-      {imageFailed ? (
-        <span className="font-bold leading-none text-[var(--color-primary-violet)]" style={{ fontSize: size * 0.48 }}>
-          F
-        </span>
-      ) : (
-        <img
-          src={mascot}
-          alt=""
-          aria-hidden="true"
-          onError={() => setImageFailed(true)}
-          className="h-full w-full object-contain"
+      <svg
+        viewBox="0 0 36 36"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        style={{ width: size * 0.62, height: size * 0.62 }}
+        aria-hidden="true"
+      >
+        <path
+          d="M8 10L15.5 26L20.5 14.5L26 26L28.5 10"
+          stroke="#FFFFFF"
+          strokeWidth="2.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
-      )}
+        <path
+          d="M12.5 10L18 22L23.5 10"
+          stroke="rgba(255,255,255,0.68)"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
     </span>
   );
 }

@@ -1,67 +1,104 @@
-// Dashboard – Stage 3 Premium Desktop Redesign
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Wallet,
-  TrendingUp,
-  TrendingDown,
-  ShieldCheck,
-  CalendarDays,
-  PieChart as PieChartIcon,
-  Receipt,
-  PlusCircle,
-  Plus,
-  Download,
-  ChevronDown,
   ArrowDownRight,
-  ArrowUpRight,
-  Sparkles,
   ArrowRight,
+  ArrowUpRight,
+  CalendarDays,
+  ChevronDown,
+  Download,
+  ShieldAlert,
+  Sparkles,
+  Tags,
+  TrendingUp,
+  Wallet,
 } from 'lucide-react';
 import {
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip as RechartsTooltip,
-  BarChart,
   Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip as RechartsTooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
 } from 'recharts';
-
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { useFinance } from '../../context/FinanceContext';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../api/client';
-import { formatCurrency, getCategoryColorMap, getCategoryTextColor } from '../../utils/categories';
-import DemoNotice from '../../components/common/DemoNotice';
+import { formatCurrency, getCategoryColor } from '../../utils/categories';
 import DashboardChat from './DashboardChat';
 import './Dashboard.css';
 
+const PERIOD_OPTIONS = [
+  { id: '3m', label: 'Last 3 Months', months: 3 },
+  { id: '6m', label: 'Last 6 Months', months: 6 },
+  { id: '12m', label: 'Last 12 Months', months: 12 },
+];
+
+const INITIAL_TOOL_TOGGLES = {
+  gemini: true,
+  categorizer: true,
+  anomaly: false,
+  forecast: true,
+};
+
+function loadSavedToolToggles() {
+  try {
+    const raw = window.localStorage.getItem('finpilot-connected-tools');
+    if (raw) return { ...INITIAL_TOOL_TOGGLES, ...JSON.parse(raw) };
+  } catch {
+    // Use defaults
+  }
+  return INITIAL_TOOL_TOGGLES;
+}
+
+function formatMonthShort(ym) {
+  if (!ym || typeof ym !== 'string' || !ym.includes('-')) return ym || '';
+  const [y, m] = ym.split('-').map(Number);
+  if (!y || !m) return ym;
+  return new Intl.DateTimeFormat('en-US', { month: 'short' }).format(new Date(y, m - 1, 1));
+}
+
+function formatShortDate(dateStr) {
+  if (!dateStr) return '';
+  const dt = new Date(dateStr);
+  if (Number.isNaN(dt.getTime())) return dateStr;
+  return dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+}
+
 export default function Dashboard() {
-  const { refreshTrigger, openAddTx, filterByCategory } = useFinance();
+  const { refreshTrigger, notify, setNotifications } = useFinance();
   const { user } = useAuth();
   const navigate = useNavigate();
 
+  const [today] = useState(() => new Date());
+  const [periodId, setPeriodId] = useState('6m');
+  const [periodOpen, setPeriodOpen] = useState(false);
+
   const [loading, setLoading] = useState(true);
   const [summary, setSummary] = useState(null);
-  const [categoryMix, setCategoryMix] = useState([]);
-  const [categoryPeriod] = useState('month'); // Fixed to month for consistency
   const [trend, setTrend] = useState([]);
-  const [bills, setBills] = useState([]);
-  const [coachInsights, setCoachInsights] = useState([]);
+  const [categoryMix, setCategoryMix] = useState([]);
   const [recentTransactions, setRecentTransactions] = useState([]);
-  const [error, setError] = useState('');
+  const [coachInsights, setCoachInsights] = useState([]);
+  const [categorizerInfo, setCategorizerInfo] = useState(null);
+  const [anomalyInfo, setAnomalyInfo] = useState(null);
+  const [forecastInfo, setForecastInfo] = useState(null);
+  const [toolToggles, setToolToggles] = useState(loadSavedToolToggles);
 
-  // Date helpers – used for greetings and month labels
-  const today = useMemo(() => new Date(), []);
-  const currentMonthStr = useMemo(() => today.toISOString().slice(0, 7), [today]);
-  const currentMonthName = useMemo(
-    () => new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric' }).format(today),
-    [today]
-  );
+  const activePeriod = PERIOD_OPTIONS.find((item) => item.id === periodId) || PERIOD_OPTIONS[1];
+  const currentMonthStr = useMemo(() => {
+    const y = today.getFullYear();
+    const m = String(today.getMonth() + 1).padStart(2, '0');
+    return `${y}-${m}`;
+  }, [today]);
+
+  const dateRangeLabel = useMemo(() => {
+    const start = new Date(today.getFullYear(), today.getMonth() - (activePeriod.months - 1), 1);
+    const fmt = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return `${fmt(start)} - ${fmt(today)}`;
+  }, [today, activePeriod.months]);
 
   const greeting = useMemo(() => {
     const hour = today.getHours();
@@ -75,34 +112,57 @@ export default function Dashboard() {
     return 'there';
   }, [user]);
 
-  // ---------------------------------------------------------------------
-  // Load core dashboard data (summary, trend, bills, AI coach)
-  // ---------------------------------------------------------------------
   useEffect(() => {
     let mounted = true;
     async function fetchData() {
       setLoading(true);
-      setError('');
       try {
-        const [sumRes, trendRes, billsRes, coachRes, recentTxRes] = await Promise.allSettled([
+        const [
+          sumRes,
+          trendRes,
+          mixRes,
+          txRes,
+          coachRes,
+          catRes,
+          anomRes,
+          fcRes,
+        ] = await Promise.allSettled([
           api.get('/api/overview/summary'),
-          api.get('/api/overview/monthly-trend?last_months=6'),
-          api.get('/api/bills'),
+          api.get(`/api/overview/monthly-trend?last_months=${activePeriod.months}`),
+          api.get(`/api/overview/category-mix?month=${currentMonthStr}`),
+          api.get('/api/transactions?limit=4&offset=0'),
           api.get('/api/coach/insights'),
-          api.get('/api/transactions?limit=5&offset=0'),
+          api.get('/api/insights/categorization'),
+          api.get('/api/insights/anomalies'),
+          api.get('/api/insights/forecast'),
         ]);
         if (!mounted) return;
         if (sumRes.status === 'fulfilled') setSummary(sumRes.value);
         if (trendRes.status === 'fulfilled') setTrend(trendRes.value || []);
-        if (billsRes.status === 'fulfilled') setBills(billsRes.value || []);
+        if (mixRes.status === 'fulfilled') setCategoryMix(mixRes.value || []);
+        if (txRes.status === 'fulfilled') {
+          setRecentTransactions(Array.isArray(txRes.value?.data) ? txRes.value.data : []);
+        }
         if (coachRes.status === 'fulfilled' && coachRes.value?.insights) {
           setCoachInsights(coachRes.value.insights);
         }
-        if (recentTxRes.status === 'fulfilled') {
-          setRecentTransactions(Array.isArray(recentTxRes.value?.data) ? recentTxRes.value.data : []);
+        if (catRes.status === 'fulfilled') setCategorizerInfo(catRes.value);
+        if (anomRes.status === 'fulfilled') {
+          setAnomalyInfo(anomRes.value);
+          const count = anomRes.value?.anomaly_count || 0;
+          if (count > 0) {
+            setNotifications([
+              {
+                id: 'anom-alert',
+                title: `${count} unusual transaction${count > 1 ? 's' : ''} detected`,
+                body: 'Open Analytics to inspect flagged spending outliers.',
+              },
+            ]);
+          } else {
+            setNotifications([]);
+          }
         }
-      } catch (e) {
-        if (mounted) setError(e.message || 'Failed to load dashboard');
+        if (fcRes.status === 'fulfilled') setForecastInfo(fcRes.value);
       } finally {
         if (mounted) setLoading(false);
       }
@@ -111,405 +171,487 @@ export default function Dashboard() {
     return () => {
       mounted = false;
     };
-  }, [refreshTrigger]);
-
-  // ---------------------------------------------------------------------
-  // Load expense‑category breakdown for the current month
-  // ---------------------------------------------------------------------
-  useEffect(() => {
-    let mounted = true;
-    async function loadMix() {
-      try {
-        const endpoint = `/api/overview/category-mix?month=${currentMonthStr}`;
-        const data = await api.get(endpoint);
-        if (mounted) setCategoryMix(data || []);
-      } catch {
-        if (mounted) setCategoryMix([]);
-      }
-    }
-    loadMix();
-    return () => {
-      mounted = false;
-    };
-  }, [currentMonthStr, refreshTrigger]);
+  }, [refreshTrigger, activePeriod.months, currentMonthStr, setNotifications]);
 
   if (loading && !summary) {
     return <LoadingSpinner text="Loading dashboard…" />;
   }
 
-  // ---------------------------------------------------------------------
-  // Derived values – all based on the *same* month for consistency
-  // ---------------------------------------------------------------------
+  const currentCash = summary?.current_cash ?? 0;
   const thisMonthIncome = summary?.current_month_income ?? 0;
   const thisMonthExpenses = summary?.current_month_expenses ?? 0;
   const spendable = summary?.spendable ?? 0;
-  const currentCash = summary?.current_cash ?? 0;
-  const dailySpendable = Math.round(summary?.daily_spendable || 0);
-
-  // Safe‑to‑spend badge logic (kept from previous version)
-  let spendableBadge = 'Comfortable';
-  let spendableType = 'teal';
-  if (spendable <= 0) {
-    spendableBadge = 'Protected Reserve';
-    spendableType = 'danger';
-  } else if (spendable < 1000) {
-    spendableBadge = 'Watch Pace';
-    spendableType = 'warning';
-  }
-
-  // Total of category expenses for the month – used for percentage calculations
-  const categoryTotal = categoryMix.reduce((sum, c) => sum + (c.amount || 0), 0);
-  const categoryColors = getCategoryColorMap(categoryMix.map((entry) => entry.category));
-
-  const handleCategoryClick = (cat) => {
-    filterByCategory(cat);
-    navigate('/transactions');
-  };
+  const safetyReserve = summary?.safety_reserve ?? 0;
+  const savingsTarget = summary?.monthly_savings_target ?? 0;
 
   const previousMonthDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
   const previousMonthKey = `${previousMonthDate.getFullYear()}-${String(previousMonthDate.getMonth() + 1).padStart(2, '0')}`;
   const previousMonthTrend = trend.find((item) => item.month === previousMonthKey);
+
   const expenseChangePct = previousMonthTrend?.expenses > 0
     ? ((thisMonthExpenses - previousMonthTrend.expenses) / previousMonthTrend.expenses) * 100
     : null;
   const expenseBadgeText = expenseChangePct === null
-    ? (previousMonthTrend && thisMonthExpenses > 0 ? 'New spend' : '—')
+    ? (thisMonthIncome > 0 ? `${((thisMonthExpenses / thisMonthIncome) * 100).toFixed(0)}% of inc` : '0%')
     : `${expenseChangePct > 0 ? '+' : ''}${expenseChangePct.toFixed(1)}%`;
-  const safeCashShare = currentCash > 0 ? (spendable / currentCash) * 100 : null;
-  const expenseIncomeShare = thisMonthIncome > 0 ? (thisMonthExpenses / thisMonthIncome) * 100 : null;
-  const totalBudgetLimit = summary?.total_budget_limit ?? 0;
-  const totalBudgetSpent = summary?.total_budget_spent ?? 0;
-  const budgetUsagePct = totalBudgetLimit > 0
-    ? Math.min((totalBudgetSpent / totalBudgetLimit) * 100, 100)
-    : 0;
-  const upcomingBills = bills.filter((bill) => !bill.paid).slice(0, 3);
-  const featuredInsight = coachInsights[0];
+
+  const safeCashShare = currentCash > 0 ? Math.max(0, Math.min(100, (spendable / currentCash) * 100)) : 0;
+  const cashBadgeText = currentCash > 0 ? `${safeCashShare.toFixed(0)}% safe` : '0%';
+
+  // Money Insight horizontal bar rows from real summary & category data
+  const hasMonthlyActivity = categoryMix.length > 0 || thisMonthIncome > 0 || thisMonthExpenses > 0;
+  const insightBarsRaw = categoryMix.length > 0
+    ? categoryMix.slice(0, 5).map((item) => ({
+        label: item.category,
+        amount: item.amount,
+      }))
+    : hasMonthlyActivity
+    ? [
+        { label: 'Income', amount: thisMonthIncome },
+        { label: 'Spendable', amount: Math.max(0, spendable) },
+        { label: 'Expenses', amount: thisMonthExpenses },
+        { label: 'Reserve', amount: safetyReserve },
+        { label: 'Savings Goal', amount: savingsTarget },
+      ].filter((item) => item.amount > 0)
+    : [];
+
+  const insightTotal = insightBarsRaw.reduce((sum, item) => sum + item.amount, 0);
+  const maxInsightVal = Math.max(...insightBarsRaw.map((item) => item.amount), 1);
+
+  // Trend chart data
   const trendChartData = trend.map((item) => ({
-    name: item.month.slice(5),
+    name: formatMonthShort(item.month),
     Income: item.income,
     Expense: item.expenses,
   }));
-  const moneyInsightData = [
-    { name: 'Monthly income', value: thisMonthIncome, color: 'var(--chart-primary)' },
-    { name: 'Safe to spend', value: spendable, color: 'var(--chart-income)' },
+
+  const periodIncome = trend.reduce((sum, item) => sum + (item.income || 0), 0);
+  const periodExpenses = trend.reduce((sum, item) => sum + (item.expenses || 0), 0);
+  const savingsRatePct = periodIncome > 0
+    ? Math.round(((periodIncome - periodExpenses) / periodIncome) * 100)
+    : 0;
+
+  // Featured banner insight
+  const featuredInsight = coachInsights[0];
+  const bannerHeadline = featuredInsight?.observation
+    || (savingsRatePct >= 15
+      ? 'Cashflow margin is healthy'
+      : 'Track your monthly balance');
+  const bannerBody = featuredInsight?.reason
+    || featuredInsight?.action
+    || 'Review spending trends and forecast bounds in Analytics to optimize monthly savings.';
+
+  const handleExportReport = () => {
+    const rows = [
+      ['Metric', 'Value'],
+      ['As Of', summary?.as_of_date || currentMonthStr],
+      ['Total Liquid Cash', currentCash],
+      ['Monthly Income', thisMonthIncome],
+      ['Monthly Expenses', thisMonthExpenses],
+      ['Safe to Spend', spendable],
+      ['Safety Reserve', safetyReserve],
+      ['Savings Target', savingsTarget],
+      [],
+      ['Month', 'Income', 'Expenses', 'Net'],
+      ...trend.map((t) => [t.month, t.income, t.expenses, t.net]),
+    ];
+    const csv = rows.map((row) => row.map((v) => `"${String(v ?? '').replaceAll('"', '""')}"`).join(',')).join('\r\n');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    link.download = `finpilot-report-${currentMonthStr}.csv`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(link.href), 0);
+    notify('Financial report exported as CSV.', 'success');
+  };
+
+  const toggleTool = (key, label) => {
+    setToolToggles((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      try {
+        window.localStorage.setItem('finpilot-connected-tools', JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      notify(`${label} ${next[key] ? 'enabled' : 'paused'}.`, 'success');
+      return next;
+    });
+  };
+
+  const connectedTools = [
+    {
+      key: 'gemini',
+      name: 'Gemini AI',
+      subtitle: 'Personal finance assistant',
+      icon: Sparkles,
+      on: toolToggles.gemini,
+    },
+    {
+      key: 'categorizer',
+      name: 'ML Categorizer',
+      subtitle: categorizerInfo?.model_loaded
+        ? `${categorizerInfo.training_samples} learned entries`
+        : 'Keyword auto-tagging',
+      icon: Tags,
+      on: toolToggles.categorizer,
+    },
+    {
+      key: 'anomaly',
+      name: 'Anomaly Guard',
+      subtitle: anomalyInfo
+        ? `${anomalyInfo.anomaly_count} flagged of ${anomalyInfo.total_scanned}`
+        : 'Spending outlier alerts',
+      icon: ShieldAlert,
+      on: toolToggles.anomaly,
+    },
+    {
+      key: 'forecast',
+      name: 'Forecast Engine',
+      subtitle: forecastInfo?.overall?.best_model || 'Cashflow projections',
+      icon: TrendingUp,
+      on: toolToggles.forecast,
+    },
   ];
 
-  // ---------------------------------------------------------------------
-  // UI – four-column financial overview with the existing data sources
-  // ---------------------------------------------------------------------
   return (
-    <div className="dashboard-page space-y-6 pb-12">
-      <section className="dashboard-hero">
-        <div className="dashboard-hero__top">
-          <div className="dashboard-hero__copy">
-            <h1>{greeting}, {firstName} <span aria-hidden="true">👋</span></h1>
-            <p>Here’s your personal finance snapshot for {currentMonthName}.</p>
-          </div>
-          <div className="dashboard-hero__controls">
-            <span className="dashboard-date-pill">
-              <CalendarDays aria-hidden="true" />
-              {currentMonthName}
-              <ChevronDown aria-hidden="true" />
-            </span>
-            <button type="button" className="dashboard-export-pill" onClick={() => window.print()}>
-              <Download aria-hidden="true" />
-              Export Report
-            </button>
-          </div>
+    <div className="dashboard-page">
+      {/* Greeting + Date Range & Export Report inside Lavender Header Band */}
+      <section className="paykey-page-hero">
+        <div>
+          <h1>{greeting}, {firstName}.</h1>
+          <p>Track your financial performance and insights.</p>
         </div>
 
-        <div className="dashboard-hero__actions" aria-label="Quick actions">
-          <button type="button" onClick={() => openAddTx('Expense')} className="dashboard-action dashboard-action--expense">
-            <PlusCircle aria-hidden="true" /> Add Expense
-          </button>
-          <button type="button" onClick={() => openAddTx('Income')} className="dashboard-action dashboard-action--income">
-            <Plus aria-hidden="true" /> Add Income
-          </button>
-          <button type="button" onClick={() => navigate('/budgets')} className="dashboard-action dashboard-action--budget">
-            <PieChartIcon aria-hidden="true" /> Create Budget
-          </button>
-          <button type="button" onClick={() => navigate('/budgets')} className="dashboard-action dashboard-action--bill">
-            <Receipt aria-hidden="true" /> Add Bill
+        <div className="paykey-hero-controls">
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setPeriodOpen((prev) => !prev)}
+              className="paykey-header-pill"
+              aria-expanded={periodOpen}
+            >
+              <CalendarDays aria-hidden="true" />
+              <span>{dateRangeLabel}</span>
+              <ChevronDown aria-hidden="true" />
+            </button>
+            {periodOpen && (
+              <div className="topbar-dropdown min-w-[190px]" role="menu">
+                {PERIOD_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setPeriodId(opt.id);
+                      setPeriodOpen(false);
+                    }}
+                    className={`topbar-dropdown-item${opt.id === periodId ? ' font-bold text-[var(--color-primary)]' : ''}`}
+                  >
+                    <span>{opt.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <button type="button" onClick={handleExportReport} className="paykey-header-pill">
+            <Download aria-hidden="true" />
+            <span>Export Report</span>
           </button>
         </div>
       </section>
 
-      <div className="dashboard-grid">
-        <div className="dashboard-column">
-          <section className="dashboard-panel dashboard-metric-card">
-            <div className="dashboard-card-heading">
-              <div>
-                <p className="dashboard-eyebrow">Total Liquid Cash</p>
+      {/* Four-Column Pay Key Bento Grid */}
+      <div className="dashboard-bento">
+        {/* Left 3 Columns */}
+        <div className="dashboard-left-grid">
+          {/* Column 1: Total Liquid Cash + Monthly Expense stacked */}
+          <div className="dashboard-stat-stack">
+            <section className="paykey-card paykey-card--tint dashboard-metric-card">
+              <p className="dashboard-metric-card__label">Total Liquid Cash</p>
+              <div className="dashboard-metric-card__bottom">
                 <h2 className="dashboard-metric-value">{formatCurrency(currentCash)}</h2>
+                <span className={`dashboard-delta-pill ${currentCash >= 0 ? 'is-positive' : 'is-negative'}`}>
+                  {cashBadgeText}
+                </span>
               </div>
-              <span className="dashboard-icon-chip dashboard-icon-chip--purple"><Wallet aria-hidden="true" /></span>
-            </div>
-            <div className="dashboard-card-footer">
-              <span className="dashboard-muted">Cumulative net cash</span>
-              <span className={`dashboard-percent-badge ${currentCash >= 0 ? 'is-positive' : 'is-negative'}`}>
-                {safeCashShare === null ? (currentCash >= 0 ? 'Positive' : 'Negative') : `${safeCashShare.toFixed(1)}% safe`}
-              </span>
-            </div>
-          </section>
+            </section>
 
-          <section className="dashboard-panel dashboard-metric-card">
-            <div className="dashboard-card-heading">
-              <div>
-                <p className="dashboard-eyebrow">Monthly Expenses</p>
-                <h2 className="dashboard-metric-value dashboard-metric-value--negative">{formatCurrency(thisMonthExpenses)}</h2>
+            <section className="paykey-card paykey-card--tint dashboard-metric-card">
+              <p className="dashboard-metric-card__label">Monthly Expense</p>
+              <div className="dashboard-metric-card__bottom">
+                <h2 className="dashboard-metric-value">{formatCurrency(thisMonthExpenses)}</h2>
+                <span
+                  className={`dashboard-delta-pill ${
+                    expenseChangePct !== null && expenseChangePct <= 0 ? 'is-positive' : 'is-negative'
+                  }`}
+                >
+                  {expenseBadgeText}
+                </span>
               </div>
-              <span className="dashboard-icon-chip dashboard-icon-chip--negative"><TrendingDown aria-hidden="true" /></span>
-            </div>
-            <div className="dashboard-card-footer">
-              <span className="dashboard-muted">Expenses for {currentMonthName.split(' ')[0]}</span>
-              <span className={`dashboard-percent-badge ${expenseChangePct !== null && expenseChangePct <= 0 ? 'is-positive' : 'is-negative'}`}>
-                {expenseChangePct === null && expenseIncomeShare !== null
-                  ? `${expenseIncomeShare.toFixed(1)}% of income`
-                  : expenseBadgeText}
-              </span>
-            </div>
-          </section>
+            </section>
+          </div>
 
-          <section className="dashboard-panel dashboard-category-card">
-            <div className="dashboard-panel-heading">
-              <div>
-                <p className="dashboard-eyebrow">Spending by Category</p>
-                <h2>Where it went</h2>
+          {/* Column 2: Money Insight with Horizontal Bars */}
+          <section className="paykey-card dashboard-insight-panel">
+            <div>
+              <div className="dashboard-card-head">
+                <h2>Money Insight</h2>
+                <button
+                  type="button"
+                  onClick={() => navigate('/analytics')}
+                  className="paykey-circle-arrow"
+                  aria-label="Open Analytics"
+                  title="Open Analytics"
+                >
+                  <ArrowUpRight aria-hidden="true" />
+                </button>
               </div>
-              <PieChartIcon className="dashboard-heading-icon" aria-hidden="true" />
+
+              <div className="dashboard-insight-amount">
+                <strong>{formatCurrency(spendable)}</strong>
+                <small>Safe to spend · This month</small>
+              </div>
             </div>
-            {categoryMix.length > 0 ? (
-              <>
-                <ResponsiveContainer width="100%" height={150}>
-                  <PieChart>
-                    <Pie data={categoryMix} dataKey="amount" nameKey="category" innerRadius={42} outerRadius={66} paddingAngle={2}>
-                      {categoryMix.map((entry, index) => (
-                      <Cell key={`category-${index}`} fill={categoryColors[entry.category]} stroke="var(--color-card-bg)" strokeWidth={2} />
-                      ))}
-                    </Pie>
-                    <RechartsTooltip
-                      formatter={(value) => formatCurrency(value)}
-                      contentStyle={{ backgroundColor: 'var(--color-elevated-bg)', border: '1px solid var(--color-border)', borderRadius: '12px', color: 'var(--color-text-primary)' }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-                <ul className="dashboard-category-list" aria-label="Spending totals by category">
-                  {categoryMix.map((category) => {
-                    const pct = categoryTotal ? ((category.amount / categoryTotal) * 100).toFixed(1) : 0;
-                    const color = categoryColors[category.category];
-                    const textColor = getCategoryTextColor(category.category, 'dark');
+
+            {insightBarsRaw.length > 0 ? (
+              <div>
+                <ul className="dashboard-hbar-list" aria-label="Spending and cash breakdown">
+                  {insightBarsRaw.map((item) => {
+                    const widthPct = Math.max(22, Math.round((item.amount / maxInsightVal) * 100));
+                    const sharePct = insightTotal > 0 ? Math.round((item.amount / insightTotal) * 100) : 0;
                     return (
-                      <li key={category.category}>
-                        <button type="button" onClick={() => handleCategoryClick(category.category)}>
-                          <span className="dashboard-category-name">
-                            <span className="dashboard-category-dot" style={{ backgroundColor: color }} aria-hidden="true" />
-                            <span className="truncate">{category.category}</span>
+                      <li key={item.label} className="dashboard-hbar-row">
+                        <div className="dashboard-hbar-meta">
+                          <span title={item.label}>{item.label}</span>
+                          <strong>{formatCurrency(item.amount)}</strong>
+                        </div>
+                        <div className="dashboard-hbar-track">
+                          <span className="dashboard-hbar-fill" style={{ width: `${widthPct}%` }}>
+                            {sharePct}%
                           </span>
-                          <span className="dashboard-category-amount" style={{ color: textColor }}>
-                            {formatCurrency(category.amount)} <small>{pct}%</small>
-                          </span>
-                        </button>
+                        </div>
                       </li>
                     );
                   })}
                 </ul>
-              </>
+                <div className="dashboard-hbar-axis" aria-hidden="true">
+                  <span>0%</span>
+                  <span>25%</span>
+                  <span>50%</span>
+                  <span>75%</span>
+                  <span>100%</span>
+                </div>
+              </div>
             ) : (
-              <p className="dashboard-empty-state">No category spending recorded for this month.</p>
+              <div className="dashboard-empty-state">
+                <Wallet className="w-6 h-6 text-[var(--color-primary)] opacity-70" />
+                <span>Add income or expenses to see your monthly flow breakdown.</span>
+              </div>
             )}
           </section>
-        </div>
 
-        <div className="dashboard-column">
-          <section className="dashboard-panel dashboard-money-insight">
-            <div className="dashboard-panel-heading">
-              <div>
-                <p className="dashboard-eyebrow">Money Insight</p>
-                <h2>Your monthly flow</h2>
-              </div>
-              <span className="dashboard-icon-chip dashboard-icon-chip--purple"><TrendingUp aria-hidden="true" /></span>
-            </div>
-
-            <div className="dashboard-insight-values">
-              <div>
-                <span>Monthly Income</span>
-                <strong>{formatCurrency(thisMonthIncome)}</strong>
-              </div>
-              <div>
-                <span>Safe to Spend</span>
-                <strong className={spendable >= 0 ? 'is-positive-text' : 'is-negative-text'}>{formatCurrency(spendable)}</strong>
-              </div>
-            </div>
-
-            <div className="dashboard-horizontal-chart" aria-label="Monthly income and safe-to-spend comparison">
-              <ResponsiveContainer width="100%" height={160}>
-                <BarChart data={moneyInsightData} layout="vertical" margin={{ top: 4, right: 6, bottom: 4, left: 4 }}>
-                  <XAxis type="number" hide />
-                  <YAxis type="category" dataKey="name" width={104} tick={{ fill: 'var(--color-text-secondary)', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <RechartsTooltip
-                    formatter={(value) => formatCurrency(value)}
-                    contentStyle={{ backgroundColor: 'var(--color-elevated-bg)', border: '1px solid var(--color-border)', borderRadius: '12px', color: 'var(--color-text-primary)' }}
-                  />
-                  <Bar dataKey="value" barSize={13} radius={[0, 8, 8, 0]}>
-                    {moneyInsightData.map((item) => <Cell key={item.name} fill={item.color} />)}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-
-            <div className="dashboard-safe-note">
-              <ShieldCheck aria-hidden="true" />
-              <span>{dailySpendable.toLocaleString('en-IN')} per day remaining</span>
-              <span className={`dashboard-percent-badge ${spendableType === 'danger' ? 'is-negative' : 'is-positive'}`}>{spendableBadge}</span>
-            </div>
-          </section>
-        </div>
-
-        <div className="dashboard-column">
-          <section className="dashboard-panel dashboard-activity-card">
-            <div className="dashboard-panel-heading">
-              <div>
-                <p className="dashboard-eyebrow">Activity</p>
-                <h2>Recent transactions</h2>
-              </div>
-              <button type="button" className="dashboard-text-link" onClick={() => navigate('/transactions')}>
-                View all <ArrowRight aria-hidden="true" />
+          {/* Column 3: Activity List */}
+          <section className="paykey-card dashboard-activity-panel">
+            <div className="dashboard-card-head">
+              <h2>Activity</h2>
+              <button type="button" onClick={() => navigate('/transactions')} className="dashboard-text-link">
+                View All
               </button>
             </div>
 
             {recentTransactions.length > 0 ? (
               <ul className="dashboard-activity-list">
-                {recentTransactions.map((transaction, index) => {
-                  const isExpense = transaction.txn_type === 'Expense';
-                  const ActivityIcon = isExpense ? ArrowDownRight : ArrowUpRight;
+                {recentTransactions.slice(0, 4).map((tx, idx) => {
+                  const isExpense = tx.txn_type === 'Expense';
+                  const Icon = isExpense ? ArrowDownRight : ArrowUpRight;
+                  const badgeColor = isExpense ? getCategoryColor(tx.category) : '#179b73';
                   return (
-                    <li key={`${transaction.txn_date}-${transaction.description || transaction.merchant || index}`}>
-                      <span className={`dashboard-activity-icon ${isExpense ? 'is-expense' : 'is-income'}`}>
-                        <ActivityIcon aria-hidden="true" />
+                    <li key={tx.id || `${tx.txn_date}-${idx}`} className="dashboard-activity-item">
+                      <span className="dashboard-activity-badge" style={{ backgroundColor: badgeColor }}>
+                        <Icon aria-hidden="true" />
                       </span>
                       <span className="dashboard-activity-copy">
-                        <strong>{transaction.description || transaction.merchant || transaction.category || 'Transaction'}</strong>
-                        <small>{transaction.category} · {new Date(transaction.txn_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</small>
+                        <strong>{tx.description || tx.category || 'Transaction'}</strong>
+                        <small>{tx.category} · {formatShortDate(tx.txn_date)}</small>
                       </span>
-                      <span className={`dashboard-activity-amount ${isExpense ? 'is-expense-text' : 'is-income-text'}`}>
-                        {isExpense ? '−' : '+'}{formatCurrency(transaction.amount)}
+                      <span className={`dashboard-activity-amt ${isExpense ? 'is-expense' : 'is-income'}`}>
+                        {isExpense ? '-' : '+'}{formatCurrency(tx.amount)}
                       </span>
                     </li>
                   );
                 })}
               </ul>
             ) : (
-              <p className="dashboard-empty-state">Recent transactions will appear here when available.</p>
+              <div className="dashboard-empty-state">
+                <p className="m-0">No recent transactions yet.</p>
+                <button
+                  type="button"
+                  onClick={() => navigate('/transactions')}
+                  className="dashboard-text-link"
+                >
+                  Go to Transactions
+                </button>
+              </div>
             )}
           </section>
 
-          <section className="dashboard-panel dashboard-budget-card">
-            <div className="dashboard-panel-heading">
-              <div>
-                <p className="dashboard-eyebrow">Budgets &amp; Bills</p>
-                <h2>Your monthly plan</h2>
+          {/* Row 2, Columns 1 + 2: Wide Income vs Expense Bar Chart */}
+          <section className="paykey-card dashboard-wide-chart">
+            <div className="dashboard-card-head">
+              <h2>Income vs Expense</h2>
+              <div className="dashboard-chart-controls">
+                <button
+                  type="button"
+                  onClick={() => setPeriodId((prev) => (prev === '3m' ? '6m' : prev === '6m' ? '12m' : '3m'))}
+                  className="dashboard-select-pill"
+                >
+                  <span>Monthly ({activePeriod.months}M)</span>
+                  <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/cashflow')}
+                  className="paykey-circle-arrow"
+                  aria-label="Open Cashflow"
+                  title="Open Cashflow"
+                >
+                  <ArrowUpRight aria-hidden="true" />
+                </button>
               </div>
-              <button type="button" className="dashboard-heading-icon-button" aria-label="Open budgets and bills" onClick={() => navigate('/budgets')}>
-                <ArrowRight aria-hidden="true" />
+            </div>
+
+            <div className="dashboard-chart-subhead">
+              <div className="dashboard-rate-group">
+                <span className="dashboard-rate-value">{savingsRatePct}%</span>
+                <span className="dashboard-rate-pill">
+                  <TrendingUp className="w-3 h-3" aria-hidden="true" />
+                  <span>Savings margin</span>
+                </span>
+              </div>
+              <div className="dashboard-legend">
+                <span><i style={{ backgroundColor: 'var(--chart-income)' }} /> Income</span>
+                <span><i style={{ backgroundColor: 'var(--chart-expense)' }} /> Expense</span>
+              </div>
+            </div>
+
+            {trendChartData.length > 0 ? (
+              <div className="w-full h-[170px] mt-1">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={trendChartData} barGap={6} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+                    <defs>
+                      <linearGradient id="dashIncomeBar" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="var(--chart-income)" />
+                        <stop offset="100%" stopColor="rgba(77, 82, 168, 0.35)" />
+                      </linearGradient>
+                      <linearGradient id="dashExpenseBar" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="var(--chart-expense)" />
+                        <stop offset="100%" stopColor="rgba(25, 163, 130, 0.35)" />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="var(--chart-grid)" />
+                    <XAxis
+                      dataKey="name"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: 'var(--color-text-secondary)', fontSize: 12 }}
+                      dy={6}
+                    />
+                    <YAxis
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }}
+                      width={52}
+                      tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : v)}
+                    />
+                    <RechartsTooltip
+                      formatter={(value) => formatCurrency(value)}
+                      contentStyle={{
+                        backgroundColor: 'var(--color-card-solid)',
+                        border: '1px solid var(--color-border)',
+                        borderRadius: '14px',
+                        boxShadow: 'var(--shadow-soft)',
+                        color: 'var(--color-text-primary)',
+                      }}
+                    />
+                    <Bar dataKey="Income" fill="url(#dashIncomeBar)" barSize={14} radius={[6, 6, 0, 0]} isAnimationActive={false} />
+                    <Bar dataKey="Expense" fill="url(#dashExpenseBar)" barSize={14} radius={[6, 6, 0, 0]} isAnimationActive={false} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <div className="dashboard-empty-state min-h-[200px]">
+                <TrendingUp className="w-7 h-7 text-[var(--color-primary)] opacity-70" />
+                <span>No monthly income or expense history yet.</span>
+                <button
+                  type="button"
+                  onClick={() => navigate('/transactions')}
+                  className="dashboard-text-link"
+                >
+                  Log transactions to unlock trend charts
+                </button>
+              </div>
+            )}
+          </section>
+
+          {/* Row 2, Column 3: Connected Tools */}
+          <section className="paykey-card dashboard-tools-panel">
+            <div className="dashboard-card-head">
+              <h2>Connected tools</h2>
+              <button
+                type="button"
+                onClick={() => navigate('/analytics')}
+                className="paykey-circle-arrow"
+                aria-label="Inspect Analytics tools"
+                title="Inspect Analytics tools"
+              >
+                <ArrowUpRight aria-hidden="true" />
               </button>
             </div>
 
-            {summary?.has_budgets ? (
-              <div className="dashboard-budget-progress">
-                <div className="dashboard-budget-progress__labels">
-                  <span>Budget used</span>
-                  <strong>{formatCurrency(totalBudgetSpent)} <small>of {formatCurrency(totalBudgetLimit)}</small></strong>
-                </div>
-                <div className="dashboard-budget-progress__track" role="progressbar" aria-valuenow={Math.round(budgetUsagePct)} aria-valuemin="0" aria-valuemax="100" aria-label="Monthly budget used">
-                  <span style={{ width: `${budgetUsagePct}%` }} />
-                </div>
-              </div>
-            ) : (
-              <div className="dashboard-budget-empty">
-                <span>No monthly budget yet</span>
-                <button type="button" onClick={() => navigate('/budgets')}>Create one <ArrowRight aria-hidden="true" /></button>
-              </div>
-            )}
-
-            <div className="dashboard-bills-heading">
-              <span>Upcoming bills</span>
-              <span>{upcomingBills.length}</span>
-            </div>
-            {upcomingBills.length > 0 ? (
-              <ul className="dashboard-bill-list">
-                {upcomingBills.map((bill, index) => (
-                  <li key={`${bill.description}-${bill.due_date}-${index}`}>
-                    <span className="dashboard-bill-icon"><Receipt aria-hidden="true" /></span>
-                    <span className="dashboard-bill-copy"><strong>{bill.description}</strong><small>Due {new Date(bill.due_date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</small></span>
-                    <strong className="dashboard-bill-amount">{formatCurrency(bill.amount)}</strong>
+            <ul className="dashboard-tools-list">
+              {connectedTools.map((tool) => {
+                const Icon = tool.icon;
+                return (
+                  <li key={tool.key} className="dashboard-tool-item">
+                    <span className="dashboard-tool-icon">
+                      <Icon aria-hidden="true" />
+                    </span>
+                    <span className="dashboard-tool-copy">
+                      <strong>{tool.name}</strong>
+                      <small>{tool.subtitle}</small>
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={tool.on}
+                      aria-label={`Toggle ${tool.name}`}
+                      onClick={() => toggleTool(tool.key, tool.name)}
+                      className={`dashboard-switch${tool.on ? ' is-on' : ''}`}
+                    />
                   </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="dashboard-empty-state dashboard-empty-state--compact">No unpaid bills are coming up.</p>
-            )}
+                );
+              })}
+            </ul>
           </section>
         </div>
 
-        <div className="dashboard-column">
-          <section className="dashboard-insight-card">
-            <div className="dashboard-insight-card__topline">
-              <span className="dashboard-insight-mark"><Sparkles aria-hidden="true" /></span>
-              <span>AI Money Coach</span>
-            </div>
-            <DemoNotice ai compact className="dashboard-coach-demo-notice" />
-            <h2>{featuredInsight?.observation || 'A clearer view of your money starts here.'}</h2>
-            <p>
-              {featuredInsight?.reason || featuredInsight?.action || 'Log income and expenses to receive personalized, evidence-backed financial insights.'}
-            </p>
-            {featuredInsight?.impact != null && (
-              <span className="dashboard-insight-impact">Potential impact: {formatCurrency(featuredInsight.impact)}</span>
-            )}
-            <button type="button" className="dashboard-overview-pill" onClick={() => navigate('/coach')}>
-              Overview <ArrowRight aria-hidden="true" />
+        {/* Column 4: Gradient Insight Banner + Gemini Assistant Card */}
+        <div className="dashboard-right-col">
+          <section className="dashboard-insight-banner">
+            <h2>{bannerHeadline}</h2>
+            <p>{bannerBody}</p>
+            <button
+              type="button"
+              onClick={() => navigate('/analytics')}
+              className="dashboard-overview-pill"
+            >
+              <span>Overview</span>
+              <ArrowRight aria-hidden="true" />
             </button>
           </section>
 
           <DashboardChat />
         </div>
-
-        <section className="dashboard-panel dashboard-trend-card">
-          <div className="dashboard-panel-heading dashboard-trend-heading">
-            <div>
-              <p className="dashboard-eyebrow">Cash flow</p>
-              <h2>Income / Expense Trend</h2>
-            </div>
-            <span className="dashboard-range-pill">Monthly <ChevronDown aria-hidden="true" /></span>
-          </div>
-          <div className="dashboard-trend-summary">
-            <strong>{currentMonthName}</strong>
-            <span><i className="dashboard-legend-dot is-income" /> Income</span>
-            <span><i className="dashboard-legend-dot is-expense" /> Expense</span>
-          </div>
-          <ResponsiveContainer width="100%" height={245}>
-            <BarChart data={trendChartData} barGap={7} margin={{ top: 10, right: 10, bottom: 0, left: -14 }}>
-              <defs>
-                <linearGradient id="dashboardIncomeGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--chart-secondary)" />
-                  <stop offset="100%" stopColor="var(--chart-primary)" />
-                </linearGradient>
-                <linearGradient id="dashboardExpenseGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--chart-income)" />
-                  <stop offset="100%" stopColor="var(--color-positive)" />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 6" vertical={false} stroke="var(--chart-grid)" />
-              <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'var(--color-text-secondary)', fontSize: 12 }} dy={8} />
-              <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--color-text-secondary)', fontSize: 11 }} width={48} />
-              <RechartsTooltip
-                formatter={(value) => formatCurrency(value)}
-                contentStyle={{ backgroundColor: 'var(--color-elevated-bg)', border: '1px solid var(--color-border)', borderRadius: '12px', color: 'var(--color-text-primary)' }}
-              />
-              <Bar dataKey="Income" fill="url(#dashboardIncomeGradient)" barSize={10} radius={[6, 6, 0, 0]} />
-              <Bar dataKey="Expense" fill="url(#dashboardExpenseGradient)" barSize={10} radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </section>
       </div>
     </div>
   );

@@ -2,14 +2,14 @@ import React, { createContext, useCallback, useContext, useLayoutEffect, useStat
 
 const ThemeContext = createContext(null);
 const STORAGE_KEY = 'finpilot-theme';
-const THEMES = new Set(['dark', 'light']);
+const THEMES = new Set(['light', 'dark']);
 
 function readSavedTheme() {
   try {
     const storedTheme = window.localStorage.getItem(STORAGE_KEY);
-    return THEMES.has(storedTheme) ? storedTheme : 'dark';
+    return THEMES.has(storedTheme) ? storedTheme : 'light';
   } catch {
-    return 'dark';
+    return 'light';
   }
 }
 
@@ -27,19 +27,20 @@ export function ThemeProvider({ children }) {
 
   const toggleTheme = useCallback(() => {
     document.documentElement.classList.add('theme-transition');
-    setTheme((currentTheme) => (currentTheme === 'dark' ? 'light' : 'dark'));
+    setTheme((currentTheme) => (currentTheme === 'light' ? 'dark' : 'light'));
     window.setTimeout(() => {
       document.documentElement.classList.remove('theme-transition');
     }, 240);
   }, []);
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
       {children}
     </ThemeContext.Provider>
   );
 }
 
+// eslint-disable-next-line react/only-export-components
 export function useTheme() {
   const context = useContext(ThemeContext);
   if (!context) throw new Error('useTheme must be used within a ThemeProvider');
