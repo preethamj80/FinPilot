@@ -117,7 +117,7 @@ export default function Settings() {
     <div className="space-y-6 max-w-4xl mx-auto pb-12">
       {/* Header */}
       <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-card">
-        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Settings</h1>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Settings</h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-1">
           Configure financial rules, personal reserve limits, and data management.
         </p>
@@ -127,7 +127,7 @@ export default function Settings() {
       <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-card space-y-3">
         <div className="flex items-center gap-2 mb-2">
           <User className="w-4 h-4 text-teal-600" />
-          <h2 className="text-base font-bold text-slate-900">Account Details</h2>
+          <h2 className="text-lg font-bold text-slate-900">Account Details</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100">
@@ -145,7 +145,7 @@ export default function Settings() {
       <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-card space-y-4">
         <div className="flex items-center gap-2 mb-1">
           <SettingsIcon className="w-4 h-4 text-teal-600" />
-          <h2 className="text-base font-bold text-slate-900">Safe-to-Spend Parameters</h2>
+          <h2 className="text-lg font-bold text-slate-900">Safe-to-Spend Parameters</h2>
         </div>
         <p className="text-xs text-slate-500">
           These three variables define the mathematical guardrails for your daily & monthly spendable cash.
@@ -212,7 +212,7 @@ export default function Settings() {
       <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-card space-y-4">
         <div className="flex items-center gap-2 mb-1">
           <Database className="w-4 h-4 text-teal-600" />
-          <h2 className="text-base font-bold text-slate-900">Data Management</h2>
+          <h2 className="text-lg font-bold text-slate-900">Data Management</h2>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">

@@ -140,6 +140,20 @@ export function getCategoryColor(category) {
   return getCategoryColorMap([category])[category];
 }
 
+// Keep the approved category hues for charts and markers, but darken their
+// text-only use on pale surfaces so amounts and badges remain readable.
+export function getCategoryTextColor(category, theme = 'dark') {
+  const color = getCategoryColor(category);
+  if (theme !== 'light' || !/^#[\da-f]{6}$/i.test(color)) return color;
+
+  const channels = color.slice(1).match(/[\da-f]{2}/gi).map((channel) =>
+    Math.round(parseInt(channel, 16) * 0.62)
+      .toString(16)
+      .padStart(2, '0'),
+  );
+  return `#${channels.join('')}`.toUpperCase();
+}
+
 export const CATEGORY_METADATA = {
   'Food & Dining': { icon: 'Utensils', color: 'text-teal-300 bg-slate-800 border-slate-700', hex: '#E27D78' },
   'Groceries': { icon: 'ShoppingBag', color: 'text-emerald-400 bg-slate-800 border-slate-700', hex: '#55B88A' },

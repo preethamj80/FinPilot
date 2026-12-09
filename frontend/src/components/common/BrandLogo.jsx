@@ -12,7 +12,7 @@ export default function BrandLogo({ size = 48, className = '' }) {
       style={{ width: size, height: size }}
     >
       {imageFailed ? (
-        <span className="font-bold leading-none text-[#D6B875]" style={{ fontSize: size * 0.48 }}>
+        <span className="font-bold leading-none text-[var(--color-primary-violet)]" style={{ fontSize: size * 0.48 }}>
           F
         </span>
       ) : (

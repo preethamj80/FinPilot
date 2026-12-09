@@ -14,6 +14,24 @@ const DEMO_PROTECTED_PATHS = new Set([
   '/settings',
 ]);
 
+// A browser can retain a valid session cookie after the in-memory CSRF token
+// has been cleared (for example, after a reload or a failed logout). Refresh
+// the token from that session before sending authentication mutations.
+async function refreshCsrfTokenForExistingSession() {
+  try {
+    const csrfData = await api.get('/api/auth/csrf-token');
+    setCsrfToken(csrfData?.csrf_token || null);
+  } catch (error) {
+    // An unauthenticated visitor has no session-bound CSRF token yet. The
+    // backend permits login/registration when there is no valid session.
+    if (error?.status === 401) {
+      setCsrfToken(null);
+      return;
+    }
+    throw error;
+  }
+}
+
 function createDemoUser() {
   return { full_name: 'Alex Morgan', username: 'Demo account', email: 'Not collected', is_demo: true };
 }
@@ -73,6 +91,7 @@ export function AuthProvider({ children }) {
     }
     setAuthError(null);
     try {
+      await refreshCsrfTokenForExistingSession();
       const data = await api.post('/api/auth/login', { email, password });
       setUser(data.user);
       if (data.csrf_token) {
@@ -91,6 +110,7 @@ export function AuthProvider({ children }) {
     }
     setAuthError(null);
     try {
+      await refreshCsrfTokenForExistingSession();
       const data = await api.post('/api/auth/register', {
         full_name: fullName,
         email,
@@ -110,7 +130,10 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     try {
-      if (!DEMO_MODE) await api.post('/api/auth/logout');
+      if (!DEMO_MODE) {
+        await refreshCsrfTokenForExistingSession();
+        await api.post('/api/auth/logout');
+      }
     } catch {
       // Ignore network errors on logout
     } finally {

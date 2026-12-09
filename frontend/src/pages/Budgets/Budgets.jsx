@@ -12,12 +12,14 @@ import {
   Repeat,
 } from 'lucide-react';
 import { useFinance } from '../../context/FinanceContext';
+import { useTheme } from '../../context/ThemeContext';
 import { api } from '../../api/client';
-import { formatCurrency, getCategoryColorMap, DEFAULT_EXPENSE_CATEGORIES } from '../../utils/categories';
+import { formatCurrency, getCategoryColorMap, getCategoryTextColor, DEFAULT_EXPENSE_CATEGORIES } from '../../utils/categories';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 
 export default function Budgets() {
   const { refreshTrigger, triggerRefresh, notify } = useFinance();
+  const { theme } = useTheme();
 
   const [loading, setLoading] = useState(true);
   const [budgetsData, setBudgetsData] = useState(null);
@@ -155,7 +157,7 @@ export default function Budgets() {
       {/* Header */}
       <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Budgets & Bills</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Budgets & Bills</h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
             Real-time monthly category limits and recurring obligation tracking.
           </p>
@@ -186,7 +188,7 @@ export default function Budgets() {
       {/* SECTION 1: Monthly Category Budgets */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
             <PieChart className="w-4 h-4 text-teal-600" /> Monthly Category Budgets
           </h2>
           <span className="text-xs font-semibold text-slate-500">
@@ -205,6 +207,7 @@ export default function Budgets() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {utilization.map((item) => {
               const categoryColor = categoryColors[item.category];
+              const categoryTextColor = getCategoryTextColor(item.category, theme);
               let statusColor = 'text-emerald-700 bg-emerald-50 border-emerald-200';
               let statusText = "You're within your budget";
               let barColor = 'bg-emerald-500';
@@ -245,7 +248,7 @@ export default function Budgets() {
                     </div>
 
                     <div className="flex items-baseline justify-between mb-2">
-                      <span className="text-lg font-extrabold font-tabular" style={{ color: categoryColor }}>
+                      <span className="text-lg font-extrabold font-tabular" style={{ color: categoryTextColor }}>
                         {formatCurrency(item.spent)}
                       </span>
                       <span className="text-xs text-slate-500 font-tabular">
@@ -280,7 +283,7 @@ export default function Budgets() {
       {/* SECTION 2: Bills & Recurring Subscriptions */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+          <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
             <CreditCard className="w-4 h-4 text-teal-600" /> Upcoming & Recurring Bills
           </h2>
           <span className="text-xs font-semibold text-slate-500">

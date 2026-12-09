@@ -1,23 +1,283 @@
-/* Obsidian & Champagne design system */
+/* FinPilot charcoal and cyan design system. Dark mode remains the default. */
 :root {
   color-scheme: dark;
-  --color-outer-bg: #111714;
-  --color-bg: #17221D;
-  --color-sidebar-bg: #101915;
-  --color-card-bg: #202D26;
-  --color-secondary-bg: #29382F;
-  --color-primary-violet: #D6B875;
-  --color-lavender: #A4B9A8;
-  --color-cyan: #A4B9A8;
-  --color-emerald: #55B88A;
-  --color-expense-pink: #E27D78;
-  --color-text-primary: #F3F0E8;
-  --color-text-secondary: #A8B2AA;
-  --color-border: #34453A;
-  --color-gold: #D6B875;
-  --color-sage: #A4B9A8;
-  --color-positive: #55B88A;
-  --color-negative: #E27D78;
-  --surface-raised: #29382F;
-  --shadow-soft: 0 12px 32px rgba(0, 0, 0, .18);
+
+  /* Shared type scale. Inter is used when installed; native system UI fonts
+     provide a close, crisp fallback without a remote font dependency. */
+  --font-family-sans: Inter, "Segoe UI Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --type-xs: 0.8125rem;
+  --type-sm: 0.9375rem;
+  --type-base: 1rem;
+  --type-lg: 1.125rem;
+  --type-xl: 1.25rem;
+  --type-2xl: 1.875rem;
+  --type-3xl: 2rem;
+  --type-4xl: 2.25rem;
+  --type-label: 0.875rem;
+  --type-control: 1rem;
+  --type-button: 0.875rem;
+  --type-table: 0.875rem;
+  --type-micro: 0.75rem;
+
+  --color-outer-bg: #080808;
+  --color-bg: #080808;
+  --color-sidebar-bg: #1C1C1C;
+  --color-navbar-bg: #1C1C1C;
+  --color-card-bg: #1D1D1D;
+  --color-secondary-bg: #252525;
+  --color-elevated-bg: #252525;
+  --color-input-bg: #101010;
+  --color-primary: #24ADD7;
+  --color-primary-violet: var(--color-primary);
+  --color-lavender: #75D2ED;
+  --color-cyan: #24ADD7;
+  --color-emerald: #31C46A;
+  --color-expense-pink: #E5484D;
+  --color-text-primary: #F5F5F5;
+  --color-text-secondary: #A1A1A1;
+  --color-text-strong: #E6E6E6;
+  --color-text-muted: #747474;
+  --color-border: #303030;
+  --color-gold: var(--color-primary-violet);
+  --color-sage: var(--color-lavender);
+  --color-positive: var(--color-emerald);
+  --color-negative: var(--color-expense-pink);
+  --color-warning: #F39330;
+  --color-on-primary: #061114;
+  --color-on-negative: #200608;
+  --surface-raised: var(--color-elevated-bg);
+  --color-overlay-rgb: 0 0 0;
+  --auth-grid-dot: rgba(245, 245, 245, 0.5);
+  --shadow-soft: 0 8px 24px rgba(0, 0, 0, .18);
+
+  /* Tailwind's generated color utilities read these theme-aware RGB values. */
+  --tw-white: 245 245 245;
+  --tw-black: 8 8 8;
+  --tw-slate-50: 16 16 16;
+  --tw-slate-100: 29 29 29;
+  --tw-slate-200: 37 37 37;
+  --tw-slate-300: 48 48 48;
+  --tw-slate-400: 116 116 116;
+  --tw-slate-500: 161 161 161;
+  --tw-slate-600: 190 190 190;
+  --tw-slate-700: 230 230 230;
+  --tw-slate-800: 37 37 37;
+  --tw-slate-900: 8 8 8;
+  --tw-slate-950: 8 8 8;
+
+  --tw-accent-50: 9 29 35;
+  --tw-accent-100: 10 49 61;
+  --tw-accent-200: 10 82 103;
+  --tw-accent-300: 96 205 232;
+  --tw-accent-400: 36 173 215;
+  --tw-accent-500: 22 153 190;
+  --tw-accent-600: 10 135 175;
+  --tw-accent-700: 8 107 139;
+  --tw-accent-800: 8 79 103;
+  --tw-accent-900: 9 36 46;
+  --tw-accent-950: 6 21 27;
+
+  --tw-cyan-50: 9 29 35;
+  --tw-cyan-100: 10 49 61;
+  --tw-cyan-200: 10 82 103;
+  --tw-cyan-300: 96 205 232;
+  --tw-cyan-400: 36 173 215;
+  --tw-cyan-500: 22 153 190;
+  --tw-cyan-600: 10 135 175;
+  --tw-cyan-700: 8 107 139;
+  --tw-cyan-800: 8 79 103;
+  --tw-cyan-900: 9 36 46;
+  --tw-cyan-950: 6 21 27;
+
+  --tw-positive-50: 14 42 25;
+  --tw-positive-100: 20 64 36;
+  --tw-positive-200: 26 91 49;
+  --tw-positive-300: 93 221 139;
+  --tw-positive-400: 49 196 106;
+  --tw-positive-500: 49 196 106;
+  --tw-positive-600: 35 161 84;
+  --tw-positive-700: 27 128 66;
+  --tw-positive-800: 20 91 48;
+  --tw-positive-900: 14 42 25;
+
+  --tw-negative-50: 53 20 22;
+  --tw-negative-100: 77 27 30;
+  --tw-negative-200: 112 36 40;
+  --tw-negative-300: 242 112 116;
+  --tw-negative-400: 229 72 77;
+  --tw-negative-500: 229 72 77;
+  --tw-negative-600: 202 53 59;
+  --tw-negative-700: 164 41 46;
+  --tw-negative-800: 120 31 35;
+  --tw-negative-900: 53 20 22;
+
+  --tw-warning-50: 48 30 12;
+  --tw-warning-100: 77 48 17;
+  --tw-warning-200: 117 70 20;
+  --tw-warning-300: 255 184 92;
+  --tw-warning-400: 243 147 48;
+  --tw-warning-500: 223 123 22;
+  --tw-warning-600: 190 99 12;
+  --tw-warning-700: 151 75 9;
+  --tw-warning-800: 107 53 8;
+  --tw-warning-900: 48 30 12;
+
+  --tw-info-50: 15 31 39;
+  --tw-info-100: 20 47 60;
+  --tw-info-200: 29 75 96;
+  --tw-info-300: 128 183 207;
+  --tw-info-400: 91 158 187;
+  --tw-info-500: 58 132 163;
+  --tw-info-600: 38 108 139;
+  --tw-info-700: 30 84 109;
+  --tw-info-800: 23 63 82;
+  --tw-info-900: 15 31 39;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-outer-bg: #F3F5F6;
+  --color-bg: #F3F5F6;
+  --color-sidebar-bg: #FFFFFF;
+  --color-navbar-bg: #FFFFFF;
+  --color-card-bg: #FFFFFF;
+  --color-secondary-bg: #F0F2F3;
+  --color-elevated-bg: #E8ECEE;
+  --color-input-bg: #FFFFFF;
+  --color-primary: #087F9E;
+  --color-primary-violet: var(--color-primary);
+  --color-lavender: #286F85;
+  --color-cyan: #087F9E;
+  --color-emerald: #18804F;
+  --color-expense-pink: #C4333A;
+  --color-text-primary: #1B1F23;
+  --color-text-secondary: #626A73;
+  --color-text-strong: #3A4148;
+  --color-text-muted: #737B84;
+  --color-border: #D6DADD;
+  --color-gold: var(--color-primary-violet);
+  --color-sage: #527784;
+  --color-positive: var(--color-emerald);
+  --color-negative: var(--color-expense-pink);
+  --color-warning: #A85C00;
+  --color-on-primary: #FFFFFF;
+  --color-on-negative: #FFFFFF;
+  --surface-raised: var(--color-elevated-bg);
+  --color-overlay-rgb: 15 18 20;
+  --auth-grid-dot: rgba(27, 31, 35, 0.34);
+  --shadow-soft: 0 8px 24px rgba(24, 32, 38, .08);
+
+  --tw-white: 255 255 255;
+  --tw-black: 27 31 35;
+  --tw-slate-50: 240 242 243;
+  --tw-slate-100: 255 255 255;
+  --tw-slate-200: 240 242 243;
+  --tw-slate-300: 214 218 221;
+  --tw-slate-400: 115 123 132;
+  --tw-slate-500: 98 106 115;
+  --tw-slate-600: 76 84 91;
+  --tw-slate-700: 58 65 72;
+  --tw-slate-800: 240 242 243;
+  --tw-slate-900: 243 245 246;
+  --tw-slate-950: 255 255 255;
+
+  --tw-accent-50: 225 244 248;
+  --tw-accent-100: 203 235 241;
+  --tw-accent-200: 164 218 230;
+  --tw-accent-300: 80 167 190;
+  --tw-accent-400: 8 127 158;
+  --tw-accent-500: 8 127 158;
+  --tw-accent-600: 7 111 139;
+  --tw-accent-700: 6 91 115;
+  --tw-accent-800: 5 70 89;
+  --tw-accent-900: 4 52 66;
+  --tw-accent-950: 230 244 247;
+
+  --tw-cyan-50: 225 244 248;
+  --tw-cyan-100: 203 235 241;
+  --tw-cyan-200: 164 218 230;
+  --tw-cyan-300: 80 167 190;
+  --tw-cyan-400: 8 127 158;
+  --tw-cyan-500: 8 127 158;
+  --tw-cyan-600: 7 111 139;
+  --tw-cyan-700: 6 91 115;
+  --tw-cyan-800: 5 70 89;
+  --tw-cyan-900: 225 244 248;
+  --tw-cyan-950: 236 248 250;
+
+  --tw-positive-50: 229 245 236;
+  --tw-positive-100: 211 237 222;
+  --tw-positive-200: 172 219 194;
+  --tw-positive-300: 87 177 125;
+  --tw-positive-400: 24 128 79;
+  --tw-positive-500: 24 128 79;
+  --tw-positive-600: 19 109 67;
+  --tw-positive-700: 16 89 56;
+  --tw-positive-800: 14 69 45;
+  --tw-positive-900: 229 245 236;
+
+  --tw-negative-50: 250 235 236;
+  --tw-negative-100: 246 216 218;
+  --tw-negative-200: 237 184 187;
+  --tw-negative-300: 218 105 110;
+  --tw-negative-400: 196 51 58;
+  --tw-negative-500: 196 51 58;
+  --tw-negative-600: 174 43 50;
+  --tw-negative-700: 147 36 42;
+  --tw-negative-800: 117 29 34;
+  --tw-negative-900: 250 235 236;
+
+  --tw-warning-50: 252 242 229;
+  --tw-warning-100: 248 228 202;
+  --tw-warning-200: 239 202 155;
+  --tw-warning-300: 208 143 56;
+  --tw-warning-400: 168 92 0;
+  --tw-warning-500: 148 77 0;
+  --tw-warning-600: 136 69 0;
+  --tw-warning-700: 118 59 0;
+  --tw-warning-800: 97 49 0;
+  --tw-warning-900: 252 242 229;
+
+  --tw-info-50: 230 241 246;
+  --tw-info-100: 215 232 239;
+  --tw-info-200: 184 214 226;
+  --tw-info-300: 112 168 190;
+  --tw-info-400: 52 121 149;
+  --tw-info-500: 40 105 132;
+  --tw-info-600: 32 88 112;
+  --tw-info-700: 26 72 92;
+  --tw-info-800: 20 57 73;
+  --tw-info-900: 230 241 246;
+}
+
+/* Shared dashboard and shell tokens. */
+:root {
+  --font-weight-heading: 560;
+  --radius-card: 18px;
+  --radius-app-shell: 24px;
+  --glass-card-blur: 12px;
+  --glass-card-background: var(--color-card-bg);
+  --app-background-gradient: linear-gradient(145deg, #101010 0%, #0b0b0b 48%, #101010 100%);
+  --chart-grid: #343434;
+  --chart-income: #24ADD7;
+  --chart-expense: #31C46A;
+  --chart-primary: #24ADD7;
+  --chart-secondary: #31C46A;
+  --accent: var(--color-primary);
+  --accent-bg: var(--color-secondary-bg);
+  --accent-border: var(--color-border);
+  --border: var(--color-border);
+  --shadow: var(--shadow-soft);
+  --text-h: var(--color-text-primary);
+  --social-bg: var(--color-secondary-bg);
+}
+
+:root[data-theme="light"] {
+  --app-background-gradient: linear-gradient(145deg, #f7f9fa 0%, #edf1f3 52%, #f7f9fa 100%);
+  --chart-grid: #d9dfe2;
+  --chart-income: #087F9E;
+  --chart-expense: #18804F;
+  --chart-primary: #087F9E;
+  --chart-secondary: #18804F;
 }

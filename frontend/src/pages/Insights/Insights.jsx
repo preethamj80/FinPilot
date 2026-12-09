@@ -10,11 +10,13 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { api } from '../../api/client';
-import { formatCurrency, getCategoryColorMap } from '../../utils/categories';
+import { useTheme } from '../../context/ThemeContext';
+import { formatCurrency, getCategoryColorMap, getCategoryTextColor } from '../../utils/categories';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import DemoNotice from '../../components/common/DemoNotice';
 
 export default function Insights() {
+  const { theme } = useTheme();
   const [activeTab, setActiveTab] = useState('forecast');
   const [loading, setLoading] = useState(true);
   const [forecast, setForecast] = useState(null);
@@ -90,7 +92,7 @@ export default function Insights() {
       {/* Header */}
       <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Smart Spending Insights
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -166,7 +168,7 @@ export default function Insights() {
           {/* By-Category Forecast Breakdown */}
           {byCat.length > 0 && (
             <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
-              <h2 className="text-base font-bold text-slate-900 mb-4">Projected Spending by Category</h2>
+              <h2 className="text-lg font-bold text-slate-900 mb-4">Projected Spending by Category</h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
                   <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold">
@@ -186,7 +188,7 @@ export default function Insights() {
                             {c.category}
                           </span>
                         </td>
-                        <td className="p-3 text-right font-mono font-bold" style={{ color: categoryColors[c.category] }}>
+                        <td className="p-3 text-right font-mono font-bold" style={{ color: getCategoryTextColor(c.category, theme) }}>
                           {formatCurrency(c.forecast || c.predicted_amount || 0)}
                         </td>
                         <td className="p-3 text-right font-mono text-slate-500">
@@ -277,7 +279,7 @@ export default function Insights() {
       {activeTab === 'patterns' && (
         <div className="space-y-4">
           <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
-            <h2 className="text-base font-bold text-slate-900 mb-2">Your Spending Patterns</h2>
+            <h2 className="text-lg font-bold text-slate-900 mb-2">Your Spending Patterns</h2>
             <p className="text-xs text-slate-600 mb-4">{patterns?.summary || 'Spending pattern insights'}</p>
 
             {clusters.length === 0 ? (
@@ -308,7 +310,7 @@ export default function Insights() {
       {activeTab === 'categorizer' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
-            <h2 className="text-base font-bold text-slate-900">Category Auto-Detector</h2>
+            <h2 className="text-lg font-bold text-slate-900">Category Auto-Detector</h2>
             <div className="space-y-2 text-xs">
               <div className="flex justify-between p-2.5 rounded-lg bg-slate-50">
                 <span className="text-slate-500">Detection Engine:</span>
@@ -332,7 +334,7 @@ export default function Insights() {
           </div>
 
           <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
-            <h2 className="text-base font-bold text-slate-900">Try Auto-Category Detection</h2>
+            <h2 className="text-lg font-bold text-slate-900">Try Auto-Category Detection</h2>
             <form onSubmit={handleTestCategory} className="space-y-3 text-xs">
               <input
                 type="text"

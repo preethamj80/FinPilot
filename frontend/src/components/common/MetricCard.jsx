@@ -7,11 +7,18 @@ export default function MetricCard({
   icon: Icon,
   badgeText,
   badgeType = 'neutral',
+  valueTone = 'default',
   highlight = false,
   trendText,
   trendDirection, // 'up' | 'down' | 'neutral'
   onClick,
 }) {
+  const valueToneClass = valueTone === 'positive'
+    ? 'text-[var(--color-positive)]'
+    : valueTone === 'negative'
+    ? 'text-[var(--color-negative)]'
+    : 'text-slate-900';
+
   let badgeStyles = 'bg-slate-100 text-slate-700 border-slate-200';
   let iconBg = 'bg-slate-100/80 text-slate-700 border-slate-200/60';
 
@@ -37,7 +44,7 @@ export default function MetricCard({
       onClick={onClick}
       className={`relative bg-white rounded-2xl p-5 sm:p-6 transition-all duration-200 border ${
         highlight
-          ? 'border-teal-500/50 shadow-sm shadow-teal-500/10 ring-1 ring-teal-500/20 bg-gradient-to-br from-slate-100 via-slate-200 to-slate-100'
+          ? 'border-teal-500/50 bg-[var(--color-elevated-bg)] shadow-subtle'
           : 'border-slate-200/80 shadow-xs hover:border-slate-300 hover:shadow-md hover:-translate-y-0.5'
       } ${onClick ? 'cursor-pointer' : ''}`}
     >
@@ -57,7 +64,7 @@ export default function MetricCard({
 
       {/* Metric value and badge */}
       <div className="flex items-baseline justify-between gap-2 flex-wrap">
-        <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 font-tabular">
+        <div className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${valueToneClass} font-tabular`}>
           {value}
         </div>
         {badgeText && (

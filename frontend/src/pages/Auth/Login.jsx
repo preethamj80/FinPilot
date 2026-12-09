@@ -99,7 +99,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={handleExploreDemo}
-                  className="w-full py-3.5 px-5 rounded-2xl bg-[var(--color-gold)] hover:brightness-105 text-[#17221D] font-bold text-sm shadow-md active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3.5 px-5 rounded-2xl bg-[var(--color-primary-violet)] hover:brightness-105 text-[var(--color-on-primary)] font-bold text-sm shadow-md active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   Explore Demo <ArrowRight className="w-4 h-4" />
                 </button>
@@ -159,7 +159,7 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 text-white font-bold text-sm shadow-md shadow-teal-800/20 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full py-3.5 px-5 rounded-2xl bg-[var(--color-primary)] hover:brightness-110 text-[var(--color-on-primary)] font-bold text-sm active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {loading ? (
                     <>

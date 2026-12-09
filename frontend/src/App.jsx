@@ -6,6 +6,7 @@ import Layout from './components/layout/Layout';
 import LoadingSpinner from './components/common/LoadingSpinner';
 import OnboardingModal from './components/onboarding/OnboardingModal';
 import { DEMO_MODE } from './demo/demoMode';
+import { ThemeProvider } from './context/ThemeContext';
 
 // Pages
 import Login from './pages/Auth/Login';
@@ -102,101 +103,103 @@ class ErrorBoundary extends React.Component {
 
 export default function App() {
   return (
-    <ErrorBoundary>
-      <AuthProvider>
-        <FinanceProvider>
-          <BrowserRouter>
-          <Routes>
-            {/* Public Auth Routes */}
-            <Route
-              path="/login"
-              element={
-                <PublicRoute>
-                  <Login />
-                </PublicRoute>
-              }
-            />
-            <Route
-              path="/register"
-              element={DEMO_MODE ? <Navigate to="/login" replace /> : (
-                <PublicRoute>
-                  <Register />
-                </PublicRoute>
-              )}
-            />
+    <ThemeProvider>
+      <ErrorBoundary>
+        <AuthProvider>
+          <FinanceProvider>
+            <BrowserRouter>
+              <Routes>
+                {/* Public Auth Routes */}
+                <Route
+                  path="/login"
+                  element={
+                    <PublicRoute>
+                      <Login />
+                    </PublicRoute>
+                  }
+                />
+                <Route
+                  path="/register"
+                  element={DEMO_MODE ? <Navigate to="/login" replace /> : (
+                    <PublicRoute>
+                      <Register />
+                    </PublicRoute>
+                  )}
+                />
 
-            {/* Protected App Routes */}
-            <Route
-              path="/"
-              element={
-                <ProtectedRoute>
-                  <Dashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/transactions"
-              element={
-                <ProtectedRoute>
-                  <Transactions />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/budgets"
-              element={
-                <ProtectedRoute>
-                  <Budgets />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/budget-optimizer"
-              element={
-                <ProtectedRoute>
-                  <BudgetOptimizer />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/coach"
-              element={
-                <ProtectedRoute>
-                  <Coach />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/simulator"
-              element={
-                <ProtectedRoute>
-                  <Simulator />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/insights"
-              element={
-                <ProtectedRoute>
-                  <Insights />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/settings"
-              element={
-                <ProtectedRoute>
-                  <Settings />
-                </ProtectedRoute>
-              }
-            />
+                {/* Protected App Routes */}
+                <Route
+                  path="/"
+                  element={
+                    <ProtectedRoute>
+                      <Dashboard />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/transactions"
+                  element={
+                    <ProtectedRoute>
+                      <Transactions />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/budgets"
+                  element={
+                    <ProtectedRoute>
+                      <Budgets />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/budget-optimizer"
+                  element={
+                    <ProtectedRoute>
+                      <BudgetOptimizer />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/coach"
+                  element={
+                    <ProtectedRoute>
+                      <Coach />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/simulator"
+                  element={
+                    <ProtectedRoute>
+                      <Simulator />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/insights"
+                  element={
+                    <ProtectedRoute>
+                      <Insights />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/settings"
+                  element={
+                    <ProtectedRoute>
+                      <Settings />
+                    </ProtectedRoute>
+                  }
+                />
 
-            {/* Fallback */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </BrowserRouter>
-      </FinanceProvider>
-    </AuthProvider>
-    </ErrorBoundary>
+                {/* Fallback */}
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </BrowserRouter>
+          </FinanceProvider>
+        </AuthProvider>
+      </ErrorBoundary>
+    </ThemeProvider>
   );
 }

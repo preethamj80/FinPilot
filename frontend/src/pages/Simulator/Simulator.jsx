@@ -110,7 +110,7 @@ export default function Simulator() {
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* Header */}
       <div className="bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-card">
-        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
           Future Decision Planner
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -158,7 +158,7 @@ export default function Simulator() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Controls Column (5 cols) */}
         <div className="lg:col-span-5 bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-card">
-          <h2 className="text-base font-bold text-slate-900 mb-4">Your Plan Details</h2>
+          <h2 className="text-lg font-bold text-slate-900 mb-4">Your Plan Details</h2>
 
           <form onSubmit={handleSimulate} className="space-y-4 text-xs">
             {/* Scenario 1: Major Purchase Inputs */}
@@ -328,7 +328,7 @@ export default function Simulator() {
         <div className="lg:col-span-7 bg-white p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-card flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-bold text-slate-900">Estimated Outcome</h2>
+              <h2 className="text-lg font-bold text-slate-900">Estimated Outcome</h2>
               <span className="text-[11px] text-slate-400 flex items-center gap-1">
                 <Info className="w-3.5 h-3.5" /> Estimates only · No real money changed
               </span>

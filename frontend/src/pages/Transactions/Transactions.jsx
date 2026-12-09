@@ -15,13 +15,15 @@ import {
   FolderPlus,
 } from 'lucide-react';
 import { useFinance } from '../../context/FinanceContext';
+import { useTheme } from '../../context/ThemeContext';
 import { api } from '../../api/client';
-import { formatCurrency, getCategoryColorMap, DEFAULT_EXPENSE_CATEGORIES, DEFAULT_INCOME_CATEGORIES } from '../../utils/categories';
+import { formatCurrency, getCategoryColorMap, getCategoryTextColor, DEFAULT_EXPENSE_CATEGORIES, DEFAULT_INCOME_CATEGORIES } from '../../utils/categories';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { DEMO_MODE } from '../../demo/demoMode';
 
 export default function Transactions() {
   const { refreshTrigger, triggerRefresh, openAddTx, selectedCategoryFilter, filterByCategory, notify } = useFinance();
+  const { theme } = useTheme();
 
   const [transactions, setTransactions] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -222,7 +224,7 @@ export default function Transactions() {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[var(--color-card-bg)] p-6 sm:p-7 rounded-3xl border border-slate-200/80 shadow-card">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Transactions</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Transactions</h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
             Search, filter, categorize, and audit your personal financial ledger.
           </p>
@@ -381,6 +383,7 @@ export default function Transactions() {
               <tbody className="divide-y divide-slate-100">
                 {transactions.map((tx) => {
                   const categoryColor = categoryColors[tx.category];
+                  const categoryTextColor = getCategoryTextColor(tx.category, theme);
                   const isExpense = tx.txn_type === 'Expense';
                   return (
                     <tr key={tx.id} className="hover:bg-slate-50/60 transition-colors">
@@ -398,7 +401,7 @@ export default function Transactions() {
                             setPage(0);
                           }}
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border hover:opacity-80 transition-opacity"
-                          style={{ color: categoryColor, backgroundColor: `${categoryColor}1A`, borderColor: `${categoryColor}66` }}
+                          style={{ color: categoryTextColor, backgroundColor: `${categoryColor}1A`, borderColor: `${categoryColor}66` }}
                         >
                           <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: categoryColor }} aria-hidden="true" />
                           <span>{tx.category}</span>

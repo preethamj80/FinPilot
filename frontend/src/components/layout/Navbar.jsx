@@ -1,71 +1,59 @@
 import React from 'react';
-import { Menu, LogOut, Calendar, ShieldCheck } from 'lucide-react';
+import { Moon, Search, Sun } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useFinance } from '../../context/FinanceContext';
-// ProfileDropdown import removed – using inline user display
+import { useTheme } from '../../context/ThemeContext';
 import NotificationIcon from '../common/NotificationIcon';
-import { DEMO_MODE } from '../../demo/demoMode';
 
-export default function Navbar({ onMenuClick }) {
-  const { user, logout } = useAuth();
-  const { notify, notifications = [] } = useFinance();
+export default function Navbar() {
+  const { user } = useAuth();
+  const { notifications = [] } = useFinance();
+  const { theme, toggleTheme } = useTheme();
+  const location = useLocation();
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-      notify('You have been logged out safely.', 'success');
-    } catch {
-      notify('Logged out.', 'success');
-    }
-  };
+  const pageTitle = {
+    '/': 'Overview',
+    '/transactions': 'Transactions',
+    '/budgets': 'Budgets & Bills',
+    '/coach': 'AI Money Coach',
+    '/budget-optimizer': 'AI Budget Optimizer',
+    '/simulator': 'Future Planner',
+    '/insights': 'Smart Insights',
+    '/settings': 'Settings',
+  }[location.pathname] || 'FinPilot';
 
-  const todayStr = new Intl.DateTimeFormat('en-IN', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date());
+  const displayName = user?.full_name?.trim() || user?.username || 'FinPilot user';
+  const initials = displayName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0))
+    .join('')
+    .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-[var(--color-sidebar-bg)]/95 backdrop-blur-md border-b border-slate-300/80 px-4 sm:px-6 flex items-center justify-between text-slate-900">
-      <div className="flex items-center gap-3">
-        <button
-          onClick={onMenuClick}
-          className="lg:hidden p-2 rounded-xl text-slate-300 hover:bg-slate-800/30 transition-colors"
-          aria-label="Open sidebar"
-        >
-          <Menu className="w-5 h-5" />
-        </button>
-
-        <div className="hidden sm:flex items-center gap-2 text-xs text-slate-300 font-medium">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800 text-slate-200 border border-slate-700/60">
-            <Calendar className="w-3.5 h-3.5 text-slate-400" />
-            {todayStr}
-          </span>
-          <span className="text-slate-400">·</span>
-          <span className="inline-flex items-center gap-1 text-teal-300 bg-teal-700/20 px-2 py-0.5 rounded-full border border-teal-600/60 text-[11px]">
-            <ShieldCheck className="w-3 h-3 text-teal-400" />
-            {DEMO_MODE ? 'Demo Mode · Sample data' : 'Live Vault Active'}
-          </span>
-        </div>
+    <header className="app-topbar" aria-label="FinPilot workspace header">
+      <div className="topbar-heading">
+        <h1>{pageTitle}</h1>
+        <p>Personal finance, clearly in view.</p>
       </div>
-
-      <div className="flex items-center gap-3">
+      <div className="topbar-actions">
+        <span className="topbar-icon" title="Search" aria-label="Search">
+          <Search aria-hidden="true" />
+        </span>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
+          aria-label={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
+          aria-pressed={theme === 'light'}
+          className="topbar-icon-button"
+        >
+          {theme === 'dark' ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
+        </button>
         <NotificationIcon count={notifications?.length || 0} />
-        {user && (
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium">{user.full_name?.split(' ')[0] || user.username}</span>
-            <button
-              onClick={handleLogout}
-              className="p-1.5 rounded-full text-slate-300 hover:text-white hover:bg-slate-800/30 transition-colors"
-              aria-label="Logout"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
-        )}
+        <span className="topbar-avatar" aria-label={displayName} title={displayName}>{initials || 'FP'}</span>
       </div>
     </header>
   );
 }
-
