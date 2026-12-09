@@ -1,16 +1,19 @@
 import React from 'react';
 
 export default function BrandLogo({ size = 38, className = '', variant = 'circle' }) {
-  const radiusClass = variant === 'circle' ? 'rounded-full' : 'rounded-2xl';
+  const radiusClass = variant === 'circle' ? 'rounded-full' : variant === 'bare' ? '' : 'rounded-2xl';
+  const bgStyle = variant === 'bare'
+    ? undefined
+    : { background: 'linear-gradient(145deg, #2d336b 0%, #3d438a 100%)' };
   return (
     <span
       role="img"
       aria-label="FinPilot logo"
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden ${radiusClass} shadow-sm ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden ${radiusClass} ${variant === 'bare' ? '' : 'shadow-sm'} ${className}`}
       style={{
         width: size,
         height: size,
-        background: 'linear-gradient(145deg, #2d336b 0%, #3d438a 100%)',
+        ...bgStyle,
       }}
     >
       <svg

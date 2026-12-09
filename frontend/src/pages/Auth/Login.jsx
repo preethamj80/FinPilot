@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, ArrowRight, Loader2, Lock, Mail, AlertCircle } from 'lucide-react';
+import { AlertCircle, ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useFinance } from '../../context/FinanceContext';
 import AuthBrandShowcase from '../../components/auth/AuthBrandShowcase';
 import BrandLogo from '../../components/common/BrandLogo';
 import DemoNotice from '../../components/common/DemoNotice';
 import { DEMO_MODE } from '../../demo/demoMode';
+import './Auth.css';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -47,150 +48,118 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--color-outer-bg)] flex items-center justify-center p-4 sm:p-6 lg:p-10 font-sans">
-      <div className="max-w-6xl w-full bg-[var(--color-card-solid)] rounded-3xl sm:rounded-[32px] shadow-2xl border border-[var(--color-glass-edge)] overflow-hidden flex flex-col lg:flex-row">
-        <div className="w-full lg:w-[43%] p-8 sm:p-10 lg:p-12 flex flex-col justify-between bg-[var(--color-card-solid)] shrink-0">
-          <div>
-            <div className="flex items-center justify-between gap-3 mb-8">
-              <div className="flex items-center gap-3">
-                <BrandLogo size={44} variant="circle" />
-                <div>
-                  <span className="text-xl font-extrabold tracking-tight text-[var(--color-text-primary)]">
-                    FinPilot
-                  </span>
-                  <span className="block text-[10px] font-bold text-[var(--color-primary)] uppercase tracking-widest -mt-0.5">
-                    Personal Finance Intelligence
-                  </span>
-                </div>
+    <div className="auth-stage">
+      <div className="auth-shell">
+        <div className="auth-panel-left">
+          <div className="auth-form-inner">
+            <div className="auth-brand-header">
+              <div className="auth-logo-badge">
+                <BrandLogo size={38} variant="bare" />
               </div>
-
-              <span className="text-[11px] font-semibold text-[var(--color-text-secondary)] bg-[var(--surface-raised)] px-3 py-1 rounded-full border border-[var(--color-border)] hidden sm:inline-block">
-                Secure Vault
-              </span>
+              <span className="auth-brand-kicker">FinPilot</span>
+              <h1>Welcome to FinPilot</h1>
+              <p>Take control of your money and build a smarter financial future.</p>
             </div>
 
-            {/* Welcome Heading */}
-            <div className="mb-6">
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Welcome back.
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
-                Take control of your finances and make every money decision count.
-              </p>
-            </div>
-
-            {/* Error Notification */}
             {error && (
-              <div className="mb-5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold leading-relaxed flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+              <div className="auth-error-banner" role="alert">
+                <AlertCircle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" aria-hidden="true" />
                 <span>{error}</span>
               </div>
             )}
 
-            {/* Login Form */}
             {DEMO_MODE ? (
               <div className="space-y-4">
-                <DemoNotice className="mb-5" />
+                <DemoNotice className="border-indigo-400/30 bg-indigo-950/50 text-slate-200" />
                 <button
                   type="button"
                   onClick={handleExploreDemo}
-                  className="w-full py-3.5 px-5 rounded-2xl bg-[var(--color-primary-violet)] hover:brightness-105 text-[var(--color-on-primary)] font-bold text-sm shadow-md active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="auth-primary-btn"
                 >
-                  Explore Demo <ArrowRight className="w-4 h-4" />
+                  <span>Explore Demo</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
-                <p className="text-center text-xs text-slate-500">
+                <p className="auth-switch-text">
                   No account or credentials needed. Try the sample dashboard and tools.
                 </p>
               </div>
             ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Email Field */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Email Address
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="email"
-                    required
-                    autoFocus
-                    placeholder="name@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 rounded-2xl border border-slate-200 focus:border-teal-500 focus:bg-white focus:ring-3 focus:ring-teal-500/15 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 outline-hidden bg-slate-50/60 transition-all"
-                  />
-                </div>
-              </div>
+              <>
+                <form onSubmit={handleSubmit} className="auth-form-stack">
+                  <div className="auth-field">
+                    <label htmlFor="login-email">Email address</label>
+                    <div className="auth-input-wrap">
+                      <Mail className="auth-input-icon" aria-hidden="true" />
+                      <input
+                        id="login-email"
+                        type="email"
+                        required
+                        autoFocus
+                        autoComplete="email"
+                        placeholder="name@example.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="auth-input"
+                      />
+                    </div>
+                  </div>
 
-              {/* Password Field */}
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-bold text-slate-700">Password</label>
-                </div>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-10 pr-11 py-3 rounded-2xl border border-slate-200 focus:border-teal-500 focus:bg-white focus:ring-3 focus:ring-teal-500/15 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 outline-hidden bg-slate-50/60 transition-all"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer transition-colors"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  <div className="auth-field">
+                    <label htmlFor="login-password">Password</label>
+                    <div className="auth-input-wrap">
+                      <Lock className="auth-input-icon" aria-hidden="true" />
+                      <input
+                        id="login-password"
+                        type={showPassword ? 'text' : 'password'}
+                        required
+                        autoComplete="current-password"
+                        placeholder="Enter your password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="auth-input"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="auth-visibility-btn"
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <button type="submit" disabled={loading} className="auth-primary-btn">
+                    {loading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                        <span>Signing in...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Sign In</span>
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      </>
+                    )}
                   </button>
-                </div>
-              </div>
+                </form>
 
-              {/* Sign In Button */}
-              <div className="pt-2">
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full py-3.5 px-5 rounded-2xl bg-[var(--color-primary)] hover:brightness-110 text-[var(--color-on-primary)] font-bold text-sm active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" /> Signing in...
-                    </>
-                  ) : (
-                    <>
-                      Sign In to FinPilot <ArrowRight className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
+                <div className="auth-or-divider" aria-hidden="true">
+                  <span>OR</span>
+                </div>
+
+                <p className="auth-switch-text">
+                  Don&apos;t have an account?{' '}
+                  <Link to="/register" className="auth-switch-link">
+                    Create one.
+                  </Link>
+                </p>
+              </>
             )}
           </div>
-
-          {/* Bottom Switcher */}
-          {!DEMO_MODE && (
-            <div className="mt-8 pt-6 border-t border-slate-100 text-center text-xs text-slate-500">
-              Don't have an account yet?{' '}
-              <Link
-                to="/register"
-                className="font-bold text-teal-600 hover:text-teal-700 hover:underline inline-flex items-center gap-0.5"
-              >
-                Create an account
-              </Link>
-            </div>
-          )}
         </div>
 
-        {/* ─────────────────────────────────────────────────────────────
-            RIGHT SIDE (57% width): Brand Showcase
-        ───────────────────────────────────────────────────────────── */}
-        <div className="w-full lg:w-[57%] p-0 flex">
-          <AuthBrandShowcase />
-        </div>
+        <AuthBrandShowcase />
       </div>
     </div>
   );

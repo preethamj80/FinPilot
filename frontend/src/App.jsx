@@ -43,7 +43,7 @@ function PublicRoute({ children }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[var(--color-outer-bg)] flex items-center justify-center">
+      <div className="min-h-screen bg-[#080d1b] text-slate-300 flex items-center justify-center">
         <LoadingSpinner text="Loading..." />
       </div>
     );
