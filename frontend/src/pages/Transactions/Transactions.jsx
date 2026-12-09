@@ -841,7 +841,7 @@ export default function Transactions() {
                             <td className="p-2">{r.txn_date}</td>
                             <td className="p-2">{r.description}</td>
                             <td className="p-2">{r.category}</td>
-                            <td className="p-2 text-right font-mono font-bold">₹{r.amount.toFixed(2)}</td>
+                            <td className="p-2 text-right font-mono font-bold">{formatCurrency(r.amount, { decimals: 2 })}</td>
                           </tr>
                         ))}
                       </tbody>

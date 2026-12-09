@@ -10,6 +10,8 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import IsolationForest
 
+from src.formatting import format_inr
+
 DISCLAIMER = (
     "Anomaly screening identifies statistical spending variations and outliers to assist your budget audit. "
     "Flags indicate deviation from typical historical patterns and do not represent confirmed fraud or unauthorized charges."
@@ -129,8 +131,8 @@ def detect_multi_feature_anomalies(transactions: pd.DataFrame) -> dict:
         if c_stat["count"] >= 5 and c_z >= 2.3 and c_ratio >= 1.5:
             severity = "High Deviation" if (c_z >= 3.0 or c_ratio >= 2.5) else "Moderate Deviation"
             reason = (
-                f"Amount ₹{amt:,.0f} is {c_ratio:.1f}× higher than typical {cat} median "
-                f"(₹{c_median:,.0f}, z-score: +{c_z:.1f})"
+                f"Amount {format_inr(amt, decimals=0)} is {c_ratio:.1f}× higher than typical {cat} median "
+                f"({format_inr(c_median, decimals=0)}, z-score: +{c_z:.1f})"
             )
             flagged_records.append({
                 **row.to_dict(),
@@ -146,8 +148,8 @@ def detect_multi_feature_anomalies(transactions: pd.DataFrame) -> dict:
         elif m_stat and m_stat["count"] >= 3 and m_ratio >= 2.5 and amt >= 500:
             if t_id not in seen_ids:
                 reason = (
-                    f"Unusual spend at '{merch}': ₹{amt:,.0f} is {m_ratio:.1f}× higher than "
-                    f"your typical median of ₹{m_stat['median']:,.0f} at this vendor"
+                    f"Unusual spend at '{merch}': {format_inr(amt, decimals=0)} is {m_ratio:.1f}× higher than "
+                    f"your typical median of {format_inr(m_stat['median'], decimals=0)} at this vendor"
                 )
                 flagged_records.append({
                     **row.to_dict(),
@@ -164,7 +166,7 @@ def detect_multi_feature_anomalies(transactions: pd.DataFrame) -> dict:
             if t_id not in seen_ids:
                 reason = (
                     f"Spending velocity spike: {freq_count} transactions recorded in {cat} on {dt} "
-                    f"(Day total: ₹{day_total:,.0f})"
+                    f"(Day total: {format_inr(day_total, decimals=0)})"
                 )
                 flagged_records.append({
                     **row.to_dict(),

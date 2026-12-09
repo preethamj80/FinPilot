@@ -194,11 +194,25 @@ export function getCategoryMeta(cat) {
   return { ...metadata, hex: getCategoryColor(cat) };
 }
 
-export function formatCurrency(amount) {
-  const num = typeof amount === 'number' ? amount : parseFloat(amount) || 0;
+export function formatCurrency(amount, { decimals = 0 } = {}) {
+  const parsed = typeof amount === 'number' ? amount : parseFloat(amount);
+  const num = Number.isFinite(parsed) ? parsed : 0;
+  const fractionDigits = Math.max(0, Math.min(4, Number(decimals) || 0));
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
-    maximumFractionDigits: 0,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
   }).format(num);
+}
+
+export function formatINRCompact(amount) {
+  const parsed = typeof amount === 'number' ? amount : parseFloat(amount);
+  const num = Number.isFinite(parsed) ? parsed : 0;
+  const abs = Math.abs(num);
+  const sign = num < 0 ? '-' : '';
+  if (abs >= 1e7) return `${sign}₹${+(abs / 1e7).toFixed(1)}Cr`;
+  if (abs >= 1e5) return `${sign}₹${+(abs / 1e5).toFixed(1)}L`;
+  if (abs >= 1000) return `${sign}₹${Math.round(abs / 1000)}k`;
+  return `${sign}₹${Math.round(abs)}`;
 }

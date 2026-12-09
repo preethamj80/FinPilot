@@ -330,11 +330,19 @@ function getDemoResponse(url, options = {}) {
     const categoryRows = [...monthSpend(monthKey(new Date())).entries()]
       .sort((left, right) => right[1] - left[1]);
     const topCategory = categoryRows[0];
-    const money = (amount) => `₹${Number(amount || 0).toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+    const money = (amount) =>
+      new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        maximumFractionDigits: 0,
+      }).format(Number(amount || 0));
     let answer;
 
     if (question.includes('today') || question.includes('spend')) {
-      answer = `The illustrative safe-to-spend pace in this demo is ${money(demoSummary.daily_spendable)} per day. It is calculated from synthetic sample data.`;
+      answer = `The illustrative safe-to-spend balance in this demo is ${money(demoSummary.spendable)} for this month (${money(demoSummary.daily_spendable)} per day), calculated in INR from synthetic sample data.`;
+    } else if (question.includes('food')) {
+      const foodSpend = monthSpend(monthKey(new Date())).get('Food & Dining') || 0;
+      answer = `In the synthetic sample for this month, Food & Dining spending is ${money(foodSpend)}.`;
     } else if (question.includes('where') || question.includes('most') || question.includes('category')) {
       answer = topCategory
         ? `In the synthetic sample for this month, ${topCategory[0]} is the largest expense category at ${money(topCategory[1])}.`
@@ -343,8 +351,8 @@ function getDemoResponse(url, options = {}) {
       answer = `This illustrative month shows income of ${money(demoSummary.current_month_income)} and expenses of ${money(demoSummary.current_month_expenses)}. The sample safe-to-spend amount is ${money(demoSummary.spendable)}.`;
     } else {
       answer = topCategory
-        ? `This is an illustrative demo assistant. Your sample data shows ${money(demoSummary.daily_spendable)} per day as a spending pace, with ${topCategory[0]} as the largest expense category this month.`
-        : `This is an illustrative demo assistant using synthetic sample data. The sample safe-to-spend pace is ${money(demoSummary.daily_spendable)} per day.`;
+        ? `This is an illustrative demo assistant focused on INR personal finance. Your sample data shows ${money(demoSummary.spendable)} safe to spend (${money(demoSummary.daily_spendable)}/day), with ${topCategory[0]} as the largest expense category this month.`
+        : `This is an illustrative demo assistant using synthetic INR sample data. The sample safe-to-spend pace is ${money(demoSummary.daily_spendable)} per day.`;
     }
 
     return Promise.resolve({ reply: `Illustrative demo response — ${answer}` });

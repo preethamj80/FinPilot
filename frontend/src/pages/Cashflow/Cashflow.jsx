@@ -19,7 +19,7 @@ import {
 } from 'recharts';
 import { api } from '../../api/client';
 import { useFinance } from '../../context/FinanceContext';
-import { formatCurrency, getCategoryColor } from '../../utils/categories';
+import { formatCurrency, formatINRCompact, getCategoryColor } from '../../utils/categories';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 
 const PERIODS = [
@@ -32,7 +32,7 @@ function formatMonthLabel(ym) {
   if (!ym || typeof ym !== 'string' || !ym.includes('-')) return ym || '';
   const [y, m] = ym.split('-').map(Number);
   if (!y || !m) return ym;
-  return new Intl.DateTimeFormat('en-US', { month: 'short', year: '2-digit' }).format(new Date(y, m - 1, 1));
+  return new Intl.DateTimeFormat('en-IN', { month: 'short', year: '2-digit' }).format(new Date(y, m - 1, 1));
 }
 
 export default function Cashflow() {
@@ -187,7 +187,7 @@ export default function Cashflow() {
                     tickLine={false}
                     tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }}
                     width={52}
-                    tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : v)}
+                    tickFormatter={formatINRCompact}
                   />
                   <RechartsTooltip
                     formatter={(value) => formatCurrency(value)}

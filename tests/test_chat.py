@@ -75,7 +75,9 @@ def test_chat_uses_authenticated_user_summary_and_returns_gemini_reply(monkeypat
     assert used_user_ids == [42, 42, 42, 42]
     assert captured["api_key"] == "test-only-placeholder"
     config_text = captured["config"].system_instruction
-    assert "You are FinPilot, a concise personal finance assistant." in config_text
+    assert "India" in config_text and "Indian Rupees (INR, ₹)" in config_text
+    assert '"currency":"INR"' in config_text
+    assert '"locale":"en-IN"' in config_text
     assert '"current_month_income":50000.0' in config_text
     assert '"current_month_expenses":2000.0' in config_text
     assert len(captured["contents"]) == 2

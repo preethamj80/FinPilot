@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
+  BadgeIndianRupee,
   BarChart3,
-  CircleDollarSign,
   GitFork,
   LayoutGrid,
   LogOut,
@@ -21,7 +21,7 @@ import NotificationIcon from '../common/NotificationIcon';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutGrid },
-  { to: '/transactions', label: 'Transactions', icon: CircleDollarSign },
+  { to: '/transactions', label: 'Transactions', icon: BadgeIndianRupee },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/cashflow', label: 'Cashflow', icon: GitFork },
 ];

@@ -26,7 +26,7 @@ import {
 } from 'recharts';
 import { api } from '../../api/client';
 import { useFinance } from '../../context/FinanceContext';
-import { formatCurrency, getCategoryColorMap } from '../../utils/categories';
+import { formatCurrency, formatINRCompact, getCategoryColorMap } from '../../utils/categories';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 
 const PERIODS = [
@@ -39,7 +39,7 @@ function formatMonthLabel(ym) {
   if (!ym || typeof ym !== 'string' || !ym.includes('-')) return ym || '';
   const [y, m] = ym.split('-').map(Number);
   if (!y || !m) return ym;
-  return new Intl.DateTimeFormat('en-US', { month: 'short' }).format(new Date(y, m - 1, 1));
+  return new Intl.DateTimeFormat('en-IN', { month: 'short' }).format(new Date(y, m - 1, 1));
 }
 
 function MiniSparkline({ data, dataKey, stroke, gradientId }) {
@@ -430,7 +430,7 @@ export default function Analytics() {
                     tickLine={false}
                     tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }}
                     width={52}
-                    tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : v)}
+                    tickFormatter={formatINRCompact}
                   />
                   <RechartsTooltip
                     formatter={(value) => formatCurrency(value)}

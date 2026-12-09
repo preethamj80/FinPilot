@@ -6,6 +6,7 @@ from typing import Any
 import pandas as pd
 
 from src.config import CATEGORIES, EXPENSE_CATEGORIES, INCOME_CATEGORIES
+from src.formatting import format_inr
 from utils import suggest_category
 
 
@@ -219,7 +220,7 @@ def clean_and_validate_csv(
         # 8. Check Database Duplicate
         if dup_key in existing_keys:
             raw_dict["row_num"] = row_num
-            raw_dict["rejection_reason"] = f"Exact duplicate already exists in database ({norm_date} · {raw_type} · ₹{amt:,.2f})"
+            raw_dict["rejection_reason"] = f"Exact duplicate already exists in database ({norm_date} · {raw_type} · {format_inr(amt, decimals=2)})"
             skipped_rows.append(raw_dict)
             continue
 

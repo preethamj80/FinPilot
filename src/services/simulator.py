@@ -12,6 +12,7 @@ from datetime import date
 from typing import Any
 import pandas as pd
 
+from src.formatting import format_inr
 from src.services.safespending import calculate_safe_to_spend
 
 
@@ -89,25 +90,25 @@ def simulate_major_purchase(
     if not can_afford_from_cash:
         status = "Deficit (Cannot Afford)"
         status_color = "danger"
-        verdict = f"This purchase exceeds your liquid cash balance by ₹{abs(sim_cash):,.2f}. It cannot be accommodated without incurring debt or overdraft."
+        verdict = f"This purchase exceeds your liquid cash balance by {format_inr(abs(sim_cash), decimals=2)}. It cannot be accommodated without incurring debt or overdraft."
     elif not can_afford_from_uncommitted:
         status = "Caution (Dips into Commitments)"
         status_color = "warning"
-        verdict = f"You have enough cash in hand, but this purchase cuts into your safety reserve (₹{base['safety_reserve']:,.2f}) or upcoming bills (₹{unpaid_bills:,.2f}) by ₹{abs(sim_uncommitted):,.2f}."
+        verdict = f"You have enough cash in hand, but this purchase cuts into your safety reserve ({format_inr(base['safety_reserve'], decimals=2)}) or upcoming bills ({format_inr(unpaid_bills, decimals=2)}) by {format_inr(abs(sim_uncommitted), decimals=2)}."
     elif not can_afford_from_safe_spend and base["has_budgets"]:
         status = "Tight (Exceeds Monthly Budget)"
         status_color = "warning"
-        verdict = f"Affordable from cash reserves, but exceeds your current safe flexible spending allowance (₹{base_spendable:,.2f}) by ₹{purchase_amount - base_spendable:,.2f}."
+        verdict = f"Affordable from cash reserves, but exceeds your current safe flexible spending allowance ({format_inr(base_spendable, decimals=2)}) by {format_inr(purchase_amount - base_spendable, decimals=2)}."
     else:
         status = "Comfortable (Within Safe Limits)"
         status_color = "success"
-        verdict = f"This purchase is fully within your safe spending capacity. ₹{sim_cash:,.2f} liquid cash will remain."
+        verdict = f"This purchase is fully within your safe spending capacity. {format_inr(sim_cash, decimals=2)} liquid cash will remain."
 
     assumptions = [
-        f"Baseline available liquid cash: ₹{base_cash:,.2f}",
-        f"Simulated purchase amount: ₹{purchase_amount:,.2f} in category '{category}'",
-        f"Upcoming unpaid bills: ₹{unpaid_bills:,.2f} (protected from spending)",
-        f"Safety reserve requirement: ₹{base['safety_reserve']:,.2f}",
+        f"Baseline available liquid cash: {format_inr(base_cash, decimals=2)}",
+        f"Simulated purchase amount: {format_inr(purchase_amount, decimals=2)} in category '{category}'",
+        f"Upcoming unpaid bills: {format_inr(unpaid_bills, decimals=2)} (protected from spending)",
+        f"Safety reserve requirement: {format_inr(base['safety_reserve'], decimals=2)}",
         "Assumes no other unrecorded emergency expenses occur before month end.",
     ]
 
@@ -195,7 +196,7 @@ def simulate_expense_reduction(
 
     assumptions = [
         f"Category: {category}",
-        f"Baseline monthly spending: ₹{monthly_baseline:,.2f} ({history_note})",
+        f"Baseline monthly spending: {format_inr(monthly_baseline, decimals=2)} ({history_note})",
         f"Target reduction: {reduction_pct:.1f}% for {duration_months} month(s)",
         "Assumes spending cuts are sustained evenly across the simulation window.",
     ]
@@ -269,18 +270,18 @@ def simulate_income_reduction(
 
     is_sustainable = revised_net_cashflow >= 0
     if is_sustainable:
-        verdict = f"Your revised income (₹{revised_income:,.2f}) still covers average expenses (₹{baseline_expenses:,.2f}). Surplus: +₹{revised_net_cashflow:,.2f}/mo."
+        verdict = f"Your revised income ({format_inr(revised_income, decimals=2)}) still covers average expenses ({format_inr(baseline_expenses, decimals=2)}). Surplus: {format_inr(revised_net_cashflow, decimals=2, show_plus=True)}/mo."
         status_color = "success"
     else:
         deficit = abs(revised_net_cashflow)
-        verdict = f"Deficit Warning: Your revised income falls short of average expenses by ₹{deficit:,.2f} every month. Cash balance will drain."
+        verdict = f"Deficit Warning: Your revised income falls short of average expenses by {format_inr(deficit, decimals=2)} every month. Cash balance will drain."
         status_color = "danger"
 
     assumptions = [
-        f"Baseline monthly income: ₹{baseline_income:,.2f}",
-        f"Baseline monthly expenses: ₹{baseline_expenses:,.2f}",
-        f"Income reduction: {reduction_value:,.1f}{'%' if reduction_type == 'percentage' else ' ₹'} per month for {duration_months} month(s)",
-        f"Total simulated income loss: ₹{cumulative_income_loss:,.2f}",
+        f"Baseline monthly income: {format_inr(baseline_income, decimals=2)}",
+        f"Baseline monthly expenses: {format_inr(baseline_expenses, decimals=2)}",
+        f"Income reduction: {f'{reduction_value:.1f}%' if reduction_type == 'percentage' else format_inr(reduction_value, decimals=1)} per month for {duration_months} month(s)",
+        f"Total simulated income loss: {format_inr(cumulative_income_loss, decimals=2)}",
     ]
 
     return {
@@ -344,18 +345,18 @@ def simulate_monthly_savings(
         })
 
     if can_afford:
-        verdict = f"Saving ₹{monthly_contribution:,.2f}/mo is sustainable. In {duration_months} months, you will accumulate ₹{projected_savings_pool:,.2f} in protected savings."
+        verdict = f"Saving {format_inr(monthly_contribution, decimals=2)}/mo is sustainable. In {duration_months} months, you will accumulate {format_inr(projected_savings_pool, decimals=2)} in protected savings."
         status_color = "success"
     else:
-        verdict = f"Your current uncommitted cash (₹{base_uncommitted:,.2f}) is lower than the planned ₹{monthly_contribution:,.2f}/mo contribution. Dips into commitments."
+        verdict = f"Your current uncommitted cash ({format_inr(base_uncommitted, decimals=2)}) is lower than the planned {format_inr(monthly_contribution, decimals=2)}/mo contribution. Dips into commitments."
         status_color = "warning"
 
     assumptions = [
-        f"Monthly savings contribution: ₹{monthly_contribution:,.2f}",
+        f"Monthly savings contribution: {format_inr(monthly_contribution, decimals=2)}",
         f"Duration: {duration_months} months",
         "Savings transfers do not reduce total personal net worth; they shift money from liquid spendable to protected savings.",
-        f"Baseline spendable allowance before savings: ₹{base_spendable:,.2f}",
-        f"Revised spendable allowance after savings: ₹{revised_spendable:,.2f}",
+        f"Baseline spendable allowance before savings: {format_inr(base_spendable, decimals=2)}",
+        f"Revised spendable allowance after savings: {format_inr(revised_spendable, decimals=2)}",
     ]
 
     return {

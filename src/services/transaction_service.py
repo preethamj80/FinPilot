@@ -4,6 +4,8 @@ from __future__ import annotations
 from datetime import date, datetime
 import pandas as pd
 
+from src.formatting import format_inr
+
 
 def filter_transactions(
     df: pd.DataFrame,
@@ -86,4 +88,4 @@ def validate_delete_transaction(txn_id: int, df: pd.DataFrame) -> tuple[bool, st
     if matches.empty:
         return False, f"Transaction with ID #{txn_id} not found."
     row = matches.iloc[0]
-    return True, f"Ready to delete: #{txn_id} ({row['txn_date']} - {row['description']} - ₹{float(row['amount']):,.2f})"
+    return True, f"Ready to delete: #{txn_id} ({row['txn_date']} - {row['description']} - {format_inr(row['amount'], decimals=2)})"

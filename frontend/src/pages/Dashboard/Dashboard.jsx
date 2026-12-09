@@ -26,7 +26,7 @@ import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { useFinance } from '../../context/FinanceContext';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../api/client';
-import { formatCurrency, getCategoryColor } from '../../utils/categories';
+import { formatCurrency, formatINRCompact, getCategoryColor } from '../../utils/categories';
 import DashboardChat from './DashboardChat';
 import './Dashboard.css';
 
@@ -57,7 +57,7 @@ function formatMonthShort(ym) {
   if (!ym || typeof ym !== 'string' || !ym.includes('-')) return ym || '';
   const [y, m] = ym.split('-').map(Number);
   if (!y || !m) return ym;
-  return new Intl.DateTimeFormat('en-US', { month: 'short' }).format(new Date(y, m - 1, 1));
+  return new Intl.DateTimeFormat('en-IN', { month: 'short' }).format(new Date(y, m - 1, 1));
 }
 
 function formatShortDate(dateStr) {
@@ -96,7 +96,7 @@ export default function Dashboard() {
 
   const dateRangeLabel = useMemo(() => {
     const start = new Date(today.getFullYear(), today.getMonth() - (activePeriod.months - 1), 1);
-    const fmt = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const fmt = (d) => d.toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' });
     return `${fmt(start)} - ${fmt(today)}`;
   }, [today, activePeriod.months]);
 
@@ -561,7 +561,7 @@ export default function Dashboard() {
                       tickLine={false}
                       tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }}
                       width={52}
-                      tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : v)}
+                      tickFormatter={formatINRCompact}
                     />
                     <RechartsTooltip
                       formatter={(value) => formatCurrency(value)}

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Sparkles, Plus, Loader2 } from 'lucide-react';
 import { useFinance } from '../../context/FinanceContext';
 import { api } from '../../api/client';
-import { DEFAULT_EXPENSE_CATEGORIES, DEFAULT_INCOME_CATEGORIES } from '../../utils/categories';
+import { DEFAULT_EXPENSE_CATEGORIES, DEFAULT_INCOME_CATEGORIES, formatCurrency } from '../../utils/categories';
 
 function AddTransactionModalForm({ defaultType, onClose, onSaved }) {
   const { notify } = useFinance();
@@ -76,7 +76,7 @@ function AddTransactionModalForm({ defaultType, onClose, onSaved }) {
       });
 
       notify(
-        `${txnType === 'Income' ? 'Income' : 'Expense'} of ₹${parsedAmount.toLocaleString('en-IN')} saved successfully!`,
+        `${txnType === 'Income' ? 'Income' : 'Expense'} of ${formatCurrency(parsedAmount)} saved successfully!`,
         'success'
       );
 

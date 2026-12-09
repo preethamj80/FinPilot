@@ -7,6 +7,8 @@ import pandas as pd
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 
+from src.formatting import format_inr
+
 
 def _monthly_expenses(transactions: pd.DataFrame) -> pd.DataFrame:
     """Aggregate expense transactions by calendar month."""
@@ -186,8 +188,8 @@ def evaluate_and_forecast_expenses(transactions: pd.DataFrame) -> dict:
 
     uncertainty_note = (
         f"Based on {holdout_size}-month chronological holdout evaluation, {best_model_name} achieved the lowest error "
-        f"(MAE: ₹{best_candidate['mae']:,.2f}, RMSE: ₹{best_candidate['rmse']:,.2f}). "
-        f"The 95% statistical prediction interval estimates next month's total spend between ₹{lower_95:,.2f} and ₹{upper_95:,.2f} "
+        f"(MAE: {format_inr(best_candidate['mae'], decimals=2)}, RMSE: {format_inr(best_candidate['rmse'], decimals=2)}). "
+        f"The 95% statistical prediction interval estimates next month's total spend between {format_inr(lower_95, decimals=2)} and {format_inr(upper_95, decimals=2)} "
         f"(accounting for residual variance around future observations)."
     )
 
@@ -268,7 +270,7 @@ def forecast_by_category(transactions: pd.DataFrame) -> pd.DataFrame:
             "predicted_amount": round(pred, 2),
             "historical_avg": round(hist_avg, 2),
             "method": method,
-            "interval_80": f"₹{interval_80[0]:,.0f} – ₹{interval_80[1]:,.0f}",
+            "interval_80": f"{format_inr(interval_80[0], decimals=0)} – {format_inr(interval_80[1], decimals=0)}",
             "raw_interval": interval_80,
         })
 

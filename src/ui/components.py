@@ -5,18 +5,13 @@ from typing import Any
 import plotly.graph_objects as go
 import streamlit as st
 
+from src.formatting import format_inr_auto
 from src.ui.styles import PALETTE
 
 
 def format_currency(val: float | int) -> str:
-    """Format numeric values cleanly as INR currency."""
-    try:
-        f_val = float(val)
-        if abs(f_val) >= 100000:
-            return f"₹{f_val:,.0f}"
-        return f"₹{f_val:,.2f}"
-    except (ValueError, TypeError):
-        return "₹0.00"
+    """Format numeric values cleanly as INR currency using en-IN grouping."""
+    return format_inr_auto(val)
 
 
 def page_header(title: str, subtitle: str = "", badge: str | None = None) -> None:

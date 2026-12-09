@@ -5,6 +5,8 @@ from datetime import date, timedelta
 from typing import Any
 import pandas as pd
 
+from src.formatting import format_inr
+
 
 def calculate_safe_to_spend(
     transactions: pd.DataFrame | None,
@@ -106,15 +108,15 @@ def calculate_safe_to_spend(
 
     # 8. Compile Explicit Assumptions and Audit Steps
     assumptions = [
-        f"Starting opening balance recorded: ₹{opening_balance:,.2f}",
-        f"Lifetime income (₹{total_income:,.2f}) minus lifetime expenses (₹{total_expenses:,.2f}) yields ₹{current_cash:,.2f} liquid cash.",
-        f"Unpaid upcoming bills (next 30 days): ₹{upcoming_bills_total:,.2f} reserved.",
-        f"Safety reserve floor: ₹{safety_reserve:,.2f} protected.",
-        f"Monthly savings target: ₹{monthly_savings_target:,.2f} allocated.",
+        f"Starting opening balance recorded: {format_inr(opening_balance, decimals=2)}",
+        f"Lifetime income ({format_inr(total_income, decimals=2)}) minus lifetime expenses ({format_inr(total_expenses, decimals=2)}) yields {format_inr(current_cash, decimals=2)} liquid cash.",
+        f"Unpaid upcoming bills (next 30 days): {format_inr(upcoming_bills_total, decimals=2)} reserved.",
+        f"Safety reserve floor: {format_inr(safety_reserve, decimals=2)} protected.",
+        f"Monthly savings target: {format_inr(monthly_savings_target, decimals=2)} allocated.",
     ]
     if has_budgets:
         assumptions.append(
-            f"Monthly category budgets active: ₹{remaining_budget_headroom:,.2f} unspent headroom across budgeted categories."
+            f"Monthly category budgets active: {format_inr(remaining_budget_headroom, decimals=2)} unspent headroom across budgeted categories."
         )
     else:
         assumptions.append(

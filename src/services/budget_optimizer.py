@@ -9,6 +9,8 @@ import pandas as pd
 from datetime import datetime
 from typing import List, Dict, Any
 
+from src.formatting import format_inr
+
 # Define essential categories – these are typically non‑negotiable expenses.
 ESSENTIAL_CATEGORIES = {
     "Rent", "Rent & Housing", "Mortgage", "Utilities", "Insurance", "Tax",
@@ -99,7 +101,7 @@ def generate_budget_recommendations(
         # Determine recommended limit.
         if category in locked_limits:
             recommended = float(locked_limits[category])
-            reason = f"Category locked at ₹{recommended:,.2f}; the optimizer preserves this limit."
+            reason = f"Category locked at {format_inr(recommended, decimals=2)}; the optimizer preserves this limit."
         elif category in ESSENTIAL_CATEGORIES:
             # Keep essential limits unchanged; just note they are essential.
             recommended = current_limit if current_limit is not None else avg_spend
@@ -109,7 +111,7 @@ def generate_budget_recommendations(
             proportion = avg_spend / discretionary_spend if discretionary_spend > 0 else 0
             reduction = required_reduction * proportion
             recommended = max(0.0, avg_spend - reduction)
-            reason = f"Potential savings of {reduction:,.0f} by trimming discretionary spend in {category}."
+            reason = f"Potential savings of {format_inr(reduction, decimals=0)} by trimming discretionary spend in {category}."
         impact = max(0.0, avg_spend - recommended)
         recommendations.append({
             "category": category,

@@ -10,6 +10,7 @@ from typing import Any
 import pandas as pd
 
 from ml_models import forecast_next_month
+from src.formatting import format_inr
 from src.services.budget_service import get_budget_utilization
 
 
@@ -89,11 +90,11 @@ def generate_coach_insights(
                 over_amt = spent - limit
                 insights.append({
                     "rec_type": "Overspending Warning",
-                    "observation": f"Category '{cat}' has exceeded its ₹{limit:,.0f} monthly budget by ₹{over_amt:,.2f}.",
+                    "observation": f"Category '{cat}' has exceeded its {format_inr(limit, decimals=0)} monthly budget by {format_inr(over_amt, decimals=2)}.",
                     "why_it_matters": "Overspending directly depletes your safe liquid cash reserve and threatens upcoming commitments.",
                     "suggested_action": f"Freeze non-essential purchases in {cat} for the remainder of {current_month}.",
                     "estimated_monthly_impact": over_amt,
-                    "supporting_evidence": f"Actual {current_month} spend: ₹{spent:,.2f} vs. Budget Limit: ₹{limit:,.2f} ({b_row['pct_used']:.1f}% used).",
+                    "supporting_evidence": f"Actual {current_month} spend: {format_inr(spent, decimals=2)} vs. Budget Limit: {format_inr(limit, decimals=2)} ({b_row['pct_used']:.1f}% used).",
                     "analysis_period": current_month,
                     "confidence": "High",
                     "severity": "danger",
@@ -102,11 +103,11 @@ def generate_coach_insights(
                 remaining = limit - spent
                 insights.append({
                     "rec_type": "Overspending Warning",
-                    "observation": f"Category '{cat}' has consumed {b_row['pct_used']:.0f}% of its budget, with only ₹{remaining:,.2f} remaining.",
+                    "observation": f"Category '{cat}' has consumed {b_row['pct_used']:.0f}% of its budget, with only {format_inr(remaining, decimals=2)} remaining.",
                     "why_it_matters": "At the current run-rate, this category is on pace to breach its budget before month-end.",
-                    "suggested_action": f"Limit remaining {cat} purchases to an average of ₹{max(1.0, remaining / max(1, (30 - today.day))):,.0f}/day.",
+                    "suggested_action": f"Limit remaining {cat} purchases to an average of {format_inr(max(1.0, remaining / max(1, (30 - today.day))), decimals=0)}/day.",
                     "estimated_monthly_impact": remaining * 0.5,
-                    "supporting_evidence": f"Spent ₹{spent:,.2f} of ₹{limit:,.2f} limit.",
+                    "supporting_evidence": f"Spent {format_inr(spent, decimals=2)} of {format_inr(limit, decimals=2)} limit.",
                     "analysis_period": current_month,
                     "confidence": "High",
                     "severity": "warning",
@@ -123,11 +124,11 @@ def generate_coach_insights(
             pot_savings = top_amt * 0.12  # 12% realistic trim
             insights.append({
                 "rec_type": "High-Spending Category",
-                "observation": f"'{top_cat}' is your largest expense category this month, accounting for {top_share:.1f}% (₹{top_amt:,.2f}) of all spending.",
+                "observation": f"'{top_cat}' is your largest expense category this month, accounting for {top_share:.1f}% ({format_inr(top_amt, decimals=2)}) of all spending.",
                 "why_it_matters": "Concentrated spending in flexible categories represents your highest-leverage opportunity to increase monthly savings.",
                 "suggested_action": f"Audit {top_cat} receipts to identify lower-cost alternatives or reduce frequency by 10–15%.",
                 "estimated_monthly_impact": pot_savings,
-                "supporting_evidence": f"₹{top_amt:,.2f} out of ₹{total_month_exp:,.2f} total monthly expenses spent on {top_cat}.",
+                "supporting_evidence": f"{format_inr(top_amt, decimals=2)} out of {format_inr(total_month_exp, decimals=2)} total monthly expenses spent on {top_cat}.",
                 "analysis_period": current_month,
                 "confidence": "High",
                 "severity": "info",
@@ -149,11 +150,11 @@ def generate_coach_insights(
                         surge_diff = curr_val - prior_val
                         insights.append({
                             "rec_type": "Category Surge Warning",
-                            "observation": f"Spending in '{cat}' (₹{curr_val:,.2f}) has surged by {surge_pct:.1f}% compared to your prior average of ₹{prior_val:,.2f}.",
+                            "observation": f"Spending in '{cat}' ({format_inr(curr_val, decimals=2)}) has surged by {surge_pct:.1f}% compared to your prior average of {format_inr(prior_val, decimals=2)}.",
                             "why_it_matters": "Sudden spending acceleration in a category often signals lifestyle creep or unmonitored impulse buys.",
-                            "suggested_action": f"Review recent {cat} receipts and set an alert if spending crosses ₹{prior_val * 1.1:,.0f}.",
+                            "suggested_action": f"Review recent {cat} receipts and set an alert if spending crosses {format_inr(prior_val * 1.1, decimals=0)}.",
                             "estimated_monthly_impact": surge_diff,
-                            "supporting_evidence": f"Prior {num_prior_months}-month average: ₹{prior_val:,.2f}/mo vs. current {current_month} spend: ₹{curr_val:,.2f}.",
+                            "supporting_evidence": f"Prior {num_prior_months}-month average: {format_inr(prior_val, decimals=2)}/mo vs. current {current_month} spend: {format_inr(curr_val, decimals=2)}.",
                             "analysis_period": f"Current vs. Prior {num_prior_months} Months",
                             "confidence": "High",
                             "severity": "warning",
@@ -173,7 +174,7 @@ def generate_coach_insights(
                 trim_savings = micro_total * 0.25
                 insights.append({
                     "rec_type": "Unnecessary Spending Opportunity",
-                    "observation": f"Identified {len(micro_tx)} frequent micro-transactions (under ₹600) totaling ₹{micro_total:,.2f}.",
+                    "observation": f"Identified {len(micro_tx)} frequent micro-transactions (under ₹600) totaling {format_inr(micro_total, decimals=2)}.",
                     "why_it_matters": "Frequent small impulse spends (coffee, food delivery snacks, quick buys) accumulate silently into major monthly leakages.",
                     "suggested_action": "Consolidate or reduce food delivery and snack orders by 1–2 times per week.",
                     "estimated_monthly_impact": trim_savings,
@@ -200,7 +201,7 @@ def generate_coach_insights(
             sub_names = ", ".join(list(recurring_candidates.index[:3]))
             insights.append({
                 "rec_type": "Recurring Subscription Audit",
-                "observation": f"Detected {len(recurring_candidates)} recurring subscriptions worth reviewing ({sub_names}) totaling ~₹{total_sub_monthly:,.2f}/month.",
+                "observation": f"Detected {len(recurring_candidates)} recurring subscriptions worth reviewing ({sub_names}) totaling ~{format_inr(total_sub_monthly, decimals=2)}/month.",
                 "why_it_matters": "Recurring charges auto-renew periodically. Reviewing active services ensures you are only paying for subscriptions you value and actively use.",
                 "suggested_action": "Review whether you actively utilize each of these subscriptions, or if any can be paused or canceled to free up monthly cash.",
                 "estimated_monthly_impact": total_sub_monthly * 0.4,  # Potential estimated monthly savings
@@ -225,11 +226,11 @@ def generate_coach_insights(
             if unb_amt >= 1000.0:
                 insights.append({
                     "rec_type": "Budget Improvement Suggestion",
-                    "observation": f"You spent ₹{unb_amt:,.2f} on '{unb_cat}' this month without a defined category budget limit.",
+                    "observation": f"You spent {format_inr(unb_amt, decimals=2)} on '{unb_cat}' this month without a defined category budget limit.",
                     "why_it_matters": "Unbudgeted categories lack spending guardrails, making it easy to overspend without warning.",
-                    "suggested_action": f"Set a monthly budget cap for '{unb_cat}' (recommended: ₹{unb_amt * 0.9:,.0f}) in Budgets & Bills.",
+                    "suggested_action": f"Set a monthly budget cap for '{unb_cat}' (recommended: {format_inr(unb_amt * 0.9, decimals=0)}).",
                     "estimated_monthly_impact": unb_amt * 0.1,
-                    "supporting_evidence": f"₹{unb_amt:,.2f} unbudgeted outflow logged in {unb_cat} for {current_month}.",
+                    "supporting_evidence": f"{format_inr(unb_amt, decimals=2)} unbudgeted outflow logged in {unb_cat} for {current_month}.",
                     "analysis_period": current_month,
                     "confidence": "High",
                     "severity": "warning",
@@ -246,11 +247,11 @@ def generate_coach_insights(
             savings_gap = target_savings_amt - actual_savings
             insights.append({
                 "rec_type": "Savings Opportunity",
-                "observation": f"Current savings rate is {actual_savings_rate:.1f}% (₹{actual_savings:,.2f}), below the recommended 20% benchmark (₹{target_savings_amt:,.2f}).",
+                "observation": f"Current savings rate is {actual_savings_rate:.1f}% ({format_inr(actual_savings, decimals=2)}), below the recommended 20% benchmark ({format_inr(target_savings_amt, decimals=2)}).",
                 "why_it_matters": "Maintaining a 20% monthly savings buffer protects your future goals against unexpected emergencies.",
-                "suggested_action": f"Automate a ₹{savings_gap:,.2f}/mo recurring transfer into your savings reserve immediately when income arrives.",
+                "suggested_action": f"Automate a {format_inr(savings_gap, decimals=2)}/mo recurring transfer into your savings reserve immediately when income arrives.",
                 "estimated_monthly_impact": savings_gap,
-                "supporting_evidence": f"Recorded income: ₹{total_month_inc:,.2f} vs. recorded expenses: ₹{total_month_exp:,.2f}.",
+                "supporting_evidence": f"Recorded income: {format_inr(total_month_inc, decimals=2)} vs. recorded expenses: {format_inr(total_month_exp, decimals=2)}.",
                 "analysis_period": current_month,
                 "confidence": "High",
                 "severity": "info",
@@ -258,11 +259,11 @@ def generate_coach_insights(
         else:
             insights.append({
                 "rec_type": "Savings Opportunity",
-                "observation": f"Healthy savings performance! You have retained {actual_savings_rate:.1f}% (₹{actual_savings:,.2f}) of income this month.",
+                "observation": f"Healthy savings performance! You have retained {actual_savings_rate:.1f}% ({format_inr(actual_savings, decimals=2)}) of income this month.",
                 "why_it_matters": "You are surpassing standard financial wellness benchmarks.",
                 "suggested_action": "Consider allocating surplus funds beyond your safety reserve into liquid investments or fixed deposits.",
                 "estimated_monthly_impact": actual_savings,
-                "supporting_evidence": f"Net surplus of ₹{actual_savings:,.2f} retained this period.",
+                "supporting_evidence": f"Net surplus of {format_inr(actual_savings, decimals=2)} retained this period.",
                 "analysis_period": current_month,
                 "confidence": "High",
                 "severity": "success",
@@ -280,9 +281,9 @@ def generate_coach_insights(
             bill_names = ", ".join(due_soon["description"].tolist()[:3])
             insights.append({
                 "rec_type": "Upcoming Bill Warning",
-                "observation": f"You have {len(due_soon)} unpaid bill(s) totaling ₹{due_total:,.2f} due within the next 7 days ({bill_names}).",
+                "observation": f"You have {len(due_soon)} unpaid bill(s) totaling {format_inr(due_total, decimals=2)} due within the next 7 days ({bill_names}).",
                 "why_it_matters": "Late payments risk late fees, interest charges, and service interruptions.",
-                "suggested_action": "Ensure ₹" + f"{due_total:,.2f}" + " remains reserved in your checking balance before making discretionary purchases.",
+                "suggested_action": f"Ensure {format_inr(due_total, decimals=2)} remains reserved in your bank account balance before making discretionary purchases.",
                 "estimated_monthly_impact": due_total,
                 "supporting_evidence": f"{len(due_soon)} bill(s) due between {today} and {today + timedelta(days=7)}.",
                 "analysis_period": "Next 7 Days",
@@ -302,11 +303,11 @@ def generate_coach_insights(
                     diff = pred - hist_avg
                     insights.append({
                         "rec_type": "Forecast-Based Expense Warning",
-                        "observation": f"Statistical forecast projects next month's spending at ₹{pred:,.2f}, which is {((pred/hist_avg)-1)*100:.1f}% higher than your average (₹{hist_avg:,.2f}).",
+                        "observation": f"Statistical forecast projects next month's spending at {format_inr(pred, decimals=2)}, which is {((pred/hist_avg)-1)*100:.1f}% higher than your average ({format_inr(hist_avg, decimals=2)}).",
                         "why_it_matters": "Upward linear trajectory suggests creeping expenditure across several categories.",
                         "suggested_action": "Review recent lifestyle inflation and plan category budget reductions in advance of next month.",
                         "estimated_monthly_impact": diff,
-                        "supporting_evidence": f"Historical monthly average: ₹{hist_avg:,.2f} vs. Linear Regression Projection: ₹{pred:,.2f}.",
+                        "supporting_evidence": f"Historical monthly average: {format_inr(hist_avg, decimals=2)} vs. Linear Regression Projection: {format_inr(pred, decimals=2)}.",
                         "analysis_period": "Next Month Forecast",
                         "confidence": "Moderate",
                         "severity": "warning",

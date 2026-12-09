@@ -24,6 +24,7 @@ from src.ml.forecasting import (
     evaluate_and_forecast_expenses,
     forecast_by_category,
 )
+from src.formatting import format_inr
 from src.ui.components import empty_state, format_currency, page_header, plotly_fintech_theme
 from src.ui.styles import PALETTE
 
@@ -72,9 +73,9 @@ def render_insights_view(tx: pd.DataFrame) -> None:
             # Metrics Row
             m_col1, m_col2, m_col3, m_col4 = st.columns([1.2, 1.1, 1.1, 1.4])
             m_col1.metric("Projected Total Spend", format_currency(fc["prediction"]), delta="Next Month", delta_color="off")
-            m_col2.metric("80% Expected Range", f"₹{fc['interval_80'][0]:,.0f} – ₹{fc['interval_80'][1]:,.0f}", help="80% prediction interval based on historical residual variance")
-            m_col3.metric("95% Expected Range", f"₹{fc['interval_95'][0]:,.0f} – ₹{fc['interval_95'][1]:,.0f}", help="95% prediction interval (standard error: ₹" + f"{fc['std_error']:,.2f})")
-            m_col4.metric("Selected Best Model", fc["best_model"], delta=f"Holdout MAE: ₹{fc['metrics']['mae']:,.0f}", delta_color="normal")
+            m_col2.metric("80% Expected Range", f"{format_inr(fc['interval_80'][0], decimals=0)} – {format_inr(fc['interval_80'][1], decimals=0)}", help="80% prediction interval based on historical residual variance")
+            m_col3.metric("95% Expected Range", f"{format_inr(fc['interval_95'][0], decimals=0)} – {format_inr(fc['interval_95'][1], decimals=0)}", help=f"95% prediction interval (standard error: {format_inr(fc['std_error'], decimals=2)})")
+            m_col4.metric("Selected Best Model", fc["best_model"], delta=f"Holdout MAE: {format_inr(fc['metrics']['mae'], decimals=0)}", delta_color="normal")
 
             st.caption(f"ℹ️ **Uncertainty Analysis:** {fc['uncertainty_note']}")
 
