@@ -22,7 +22,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
 
-from backend.routers import auth, overview, transactions, budgets, coach, simulator, insights, settings, budget_optimizer, chat
+from backend.routers import auth, overview, transactions, budgets, coach, simulator, insights, settings, budget_optimizer, chat, calculators
 from backend.auth.csrf import CSRFMiddleware
 import src.database as _db
 
@@ -129,6 +129,7 @@ app.include_router(insights.router, prefix="/api")
 app.include_router(settings.router, prefix="/api")
 app.include_router(budget_optimizer.router, prefix="/api")
 app.include_router(chat.router, prefix="/api")
+app.include_router(calculators.router, prefix="/api")
 
 # Serve the Vite production build from the same origin when it is present.
 # In local development, Vite remains the frontend server and this route is absent.

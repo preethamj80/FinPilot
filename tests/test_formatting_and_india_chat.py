@@ -167,5 +167,5 @@ def test_chat_system_instruction_and_financial_summary_india_context(monkeypatch
     all_cat_names = {item["category"]: item["amount"] for item in summary["all_expense_categories_this_month"]}
     assert all_cat_names["Food & Dining"] == 1850.0
 
-    for keyword in ["INR", "₹", "India", "UPI", "NEFT", "IMPS", "SIP", "PPF", "NPS", "GST", "TDS"]:
+    for keyword in ["INR", "₹", "India", "SIP", "FD", "RD", "EMI", "CIBIL", "NRIs"]:
         assert keyword in chat_router.SYSTEM_INSTRUCTION

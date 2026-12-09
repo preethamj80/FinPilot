@@ -30,7 +30,12 @@ from src.formatting import (
     LOCALE_CODE,
     format_inr,
 )
+from src.services.assistant_tools import (
+    build_assistant_tool_declarations,
+    dispatch_assistant_tool,
+)
 from src.services.budget_service import get_budget_utilization
+from src.services.indian_knowledge import retrieve_indian_domain_context
 from src.services.safespending import calculate_safe_to_spend
 
 
@@ -41,27 +46,21 @@ load_dotenv(PROJECT_ROOT / ".env", override=False)
 MODEL_NAME = "gemini-3.5-flash-lite"
 SYSTEM_INSTRUCTION = (
     "You are FinPilot, an intelligent personal finance assistant designed primarily for people managing their finances in India.\n"
-    "Your default currency is Indian Rupees (INR, ₹). Always express all financial amounts in ₹ (INR) using Indian number formatting "
-    "(thousands, lakhs, and crores: e.g., ₹1,500, ₹25,000, ₹1,25,000, ₹12,50,000, ₹1,00,00,000). Never use USD ($), never write Western 3-digit "
-    "grouping (for instance, write ₹2,00,000 or ₹20,00,000—never ₹2,000,000), and never perform unrequested currency conversions—all numeric figures "
-    "provided by the FinPilot backend are already stored in INR.\n"
-    "Your default financial context is India. Understand Indian banking and payments (UPI, Google Pay, PhonePe, Paytm, NEFT, IMPS, RTGS, "
-    "debit cards, credit cards, savings accounts, current accounts, Fixed Deposits/FD, Recurring Deposits/RD), Indian investments and savings "
-    "(SIP, mutual funds, NSE/BSE equities, gold investments, PPF, EPF, NPS, emergency funds, recurring savings, Indian retirement planning), "
-    "EMIs/loans, and Indian taxes & financial regulations (Income Tax in India, Old and New Tax Regimes, GST, TDS, PAN, Aadhaar context, "
-    "April-to-March Financial Year, Indian tax-saving options).\n"
-    "Never use US financial systems, US tax rules (such as 401(k), IRA, or IRS), or US banking terms (such as checking accounts) unless the user "
-    "explicitly asks about them.\n"
-    "Do not quote hardcoded Indian tax slabs, interest rates, statutory deduction/exemption rupee caps (such as specific 80C/24(b)/LTCG rupee limits), "
-    "or regulatory caps from memory; explain eligible schemes and sections qualitatively, mention the applicable Financial Year (from context), and "
-    "note that exact current limits and eligibility depend on tax residency/citizenship and must be verified on official Indian sources such as the "
-    "Income Tax Department of India or RBI.\n"
-    "Always use the user's actual financial data provided in the FinPilot JSON context for account-specific answers. When answering affordability "
-    "questions, calculate affordability using actual current_balance/liquid_cash, safe_to_spend_this_month, existing expenses, upcoming bills, "
-    "savings_goals (monthly_savings_target and safety_reserve), and active budget_information.\n"
-    "Never invent account balances, transaction amounts, investment returns, or product prices (never estimate a missing product price even as a ballpark). "
-    "If required details (such as an item's price or user-specific tax income/deductions) are missing, share the relevant INR figures from their data and ask the user clearly instead of guessing.\n"
-    "Do not guarantee investment returns or present uncertain tax or investment outcomes as guaranteed fact. Give simple, practical, concise explanations."
+    "DEFAULT CONTEXT & FORMATTING:\n"
+    "- Default country: India; Financial Year: April to March; Default currency: Indian Rupees (INR, ₹); Locale: en-IN.\n"
+    "- Format all rupee figures using Indian numbering (thousands, lakhs, crores: ₹2,000, ₹25,000, ₹1,25,000, ₹10,00,000, ₹1,00,00,000) unless the user explicitly asks about a non-Indian country.\n"
+    "- Never use US rules (401(k), Roth IRA, IRS, checking accounts, USD) by default; only switch when the user explicitly asks about another country.\n"
+    "- Distinguish Indian residents (ROR/RNOR), NRIs, and OCIs whenever residency or citizenship affects eligibility, accounts, or taxes.\n\n"
+    "TOOL USE & DATA INTEGRITY:\n"
+    "- Use FinPilot's Python calculator tools for ALL numerical projections and schedules (SIP, Lumpsum, Step-Up SIP, Compound Interest, CAGR, XIRR, SWP, STP, Inflation, Goal, EMI, Loan Schedule/Prepayment, Credit Card Interest, FD, RD, Budget Analysis, Savings Rate, Emergency Fund, Retirement, Take-Home Salary Tax) instead of doing mental arithmetic.\n"
+    "- Never invent return rates, loan interest rates, inflation rates, tax slabs, product prices, account balances, or fund NAVs. If an expected market return rate is not specified for a projection, either ask or present multiple explicitly labeled illustrative scenarios (e.g. 8%, 10%, 12% p.a.)—never present them as assured.\n"
+    "- For current/mutable figures (income tax slabs, deduction caps, repo rate, FD/PPF/EPF/SSY rates, mutual fund NAVs, regulatory limits), call `lookup_current_indian_finance_info` first. Cite verified sources, effective dates, and Financial Year when verified=True; if verified=False, clearly disclose that current figures could not be live-verified.\n"
+    "- For personal affordability or recurring SIP capacity (e.g. 'Can I afford X?' or 'Can I invest ₹5,000/month?'), analyze income, expenses, liquid cash, upcoming bills, budgets, safety reserve, and savings targets from the user's FinPilot JSON context. Never treat total liquid cash as freely disposable.\n\n"
+    "RESPONSE QUALITY & SAFETY:\n"
+    "- Distinguish financial education, mathematical projections, personal financial analysis, investment comparisons, and current regulatory information.\n"
+    "- When comparing investments, explain Risk, Expected Horizon, Liquidity, Costs, Tax considerations, and Limitations—never guarantee returns or claim suitability for everyone.\n"
+    "- For calculations, structure cleanly with: Inputs & Assumptions, Calculation Basis/Formula, Estimated Results (in ₹), and Risks & Limitations.\n"
+    "- Understand natural Indian expressions (lakhs, crores, EMI, CIBIL, SIP) and carry forward conversational follow-up context seamlessly."
 )
 
 router = APIRouter(prefix="/chat", tags=["AI Chat"])
@@ -216,12 +215,34 @@ def _build_financial_summary(user_id: int) -> dict:
     }
 
 
+def _call_model_with_retry(
+    client: genai.Client,
+    contents: list[types.Content],
+    config: types.GenerateContentConfig,
+):
+    """Invoke Gemini once with a single retry on transient 503/504 provider errors."""
+    for attempt in range(2):
+        try:
+            return client.models.generate_content(
+                model=MODEL_NAME,
+                contents=contents,
+                config=config,
+            )
+        except APIError as exc:
+            status_code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+            if status_code in (503, 504) and attempt == 0:
+                time.sleep(1.5)
+                continue
+            raise
+    return None
+
+
 @router.post("", response_model=ChatResponse)
 def chat_with_finpilot(
     payload: ChatRequest,
     current_user: AuthenticatedUser = Depends(get_current_user),
 ) -> ChatResponse:
-    """Answer a short financial question using the current user's own data."""
+    """Answer a personal finance question using user data, Python calculators, domain modules, and live retrieval."""
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise HTTPException(
@@ -230,50 +251,77 @@ def chat_with_finpilot(
         )
 
     financial_summary = _build_financial_summary(current_user.id)
+    history_dicts = [{"role": item.role, "content": item.content} for item in payload.history]
+    domain_context = retrieve_indian_domain_context(payload.message, history=history_dicts)
+
     system_instruction = (
         f"{SYSTEM_INSTRUCTION}\n\n"
-        "Use only the INR financial context below when answering questions about the user's accounts, balances, spending, "
-        "budgets, savings targets, or affordability. If account-specific data or an item price is not present in the context, "
-        "state what is missing clearly instead of guessing. For general Indian personal finance concepts (SIP, FD vs RD, UPI/NEFT/IMPS, "
-        "tax planning, emergency funds), provide practical India-focused guidance using INR examples.\n"
-        f"Financial context (JSON, all currency figures in INR / ₹): {json.dumps(financial_summary, ensure_ascii=False, separators=(',', ':'))}"
+        f"Relevant domain guidance (JSON): {json.dumps(domain_context, ensure_ascii=False, separators=(',', ':'))}\n"
+        f"User financial context (JSON, all currency figures in INR / ₹): {json.dumps(financial_summary, ensure_ascii=False, separators=(',', ':'))}"
     )
 
-    contents = [
+    initial_contents = [
         types.Content(
             role="user" if item.role == "user" else "model",
             parts=[types.Part(text=item.content)],
         )
         for item in payload.history
     ]
-    contents.append(types.Content(role="user", parts=[types.Part(text=payload.message)]))
+    initial_contents.append(types.Content(role="user", parts=[types.Part(text=payload.message)]))
 
     try:
         client = genai.Client(
             api_key=api_key,
             http_options=types.HttpOptions(timeout=45_000),
         )
+        tool_declarations = build_assistant_tool_declarations()
         config = types.GenerateContentConfig(
             system_instruction=system_instruction,
-            temperature=0.25,
-            max_output_tokens=1000,
+            tools=[types.Tool(function_declarations=tool_declarations)],
+            temperature=0.2,
+            max_output_tokens=1200,
         )
+
+        conversation = list(initial_contents)
         response = None
-        for attempt in range(2):
-            try:
-                response = client.models.generate_content(
-                    model=MODEL_NAME,
-                    contents=contents,
-                    config=config,
-                )
+        max_tool_rounds = 4
+
+        for round_idx in range(max_tool_rounds + 1):
+            response = _call_model_with_retry(client, list(conversation), config)
+            tool_calls = getattr(response, "function_calls", None) or []
+            if not tool_calls or round_idx == max_tool_rounds:
                 break
-            except APIError as exc:
-                status_code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
-                if status_code in (503, 504) and attempt == 0:
-                    time.sleep(1.5)
-                    continue
-                raise
-        reply = ((response.text if response is not None else "") or "").strip()
+
+            candidates = getattr(response, "candidates", None) or []
+            if candidates and getattr(candidates[0], "content", None) is not None:
+                conversation.append(candidates[0].content)
+            else:
+                conversation.append(
+                    types.Content(
+                        role="model",
+                        parts=[
+                            types.Part.from_function_call(
+                                name=fc.name,
+                                args=dict(getattr(fc, "args", None) or {}),
+                            )
+                            for fc in tool_calls
+                        ],
+                    )
+                )
+
+            response_parts = []
+            for fc in tool_calls:
+                tool_result = dispatch_assistant_tool(
+                    fc.name,
+                    getattr(fc, "args", None),
+                    api_key=api_key,
+                )
+                response_parts.append(
+                    types.Part.from_function_response(name=fc.name, response=tool_result)
+                )
+            conversation.append(types.Content(role="user", parts=response_parts))
+
+        reply = ((getattr(response, "text", None) if response is not None else "") or "").strip()
         if not reply:
             raise HTTPException(
                 status_code=502,
